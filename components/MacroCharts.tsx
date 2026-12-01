@@ -7,7 +7,7 @@ const CHARTS = [
     id: 'gdp',
     title: 'მშპ-ს რეალური ზრდა (აშშ vs. საქართველო)',
     subtitle: 'აჩვენებს 2009 და 2020 წლების გლობალურ ეკონომიკურ ვარდნას',
-    src: 'https://ourworldindata.org/grapher/gdp-growth-rates?tab=chart&country=USA~GEO',
+    src: 'https://ourworldindata.org/grapher/gdp-per-capita-growth?tab=chart&country=USA~GEO',
   },
   {
     id: 'inflation',
