@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Market Crash Simulator — AI Portfolio Stress-Testing & Risk Lab
 
-## Getting Started
+**Live Demo:** [market-crash-simulator.vercel.app](https://market-crash-simulator.vercel.app)  
+**User Discovery Survey:** [market-crash-simulator.vercel.app/research](https://market-crash-simulator.vercel.app/research)
 
-First, run the development server:
+## პროექტის აღწერა
+**Market Crash Simulator** არის ფინანსური სტრეს-ტესტირებისა და რისკების ანალიზის ვებ-აპლიკაცია, რომელიც მომხმარებელს საშუალებას აძლევს გამოსცადოს საინვესტიციო პორტფელი ბოლო 25 წლის უმსხვილეს ფინანსურ კრიზისებში (2000 Dot-Com, 2008 Global Financial Crisis, 2020 COVID-19, 2022 Inflation Shock) რეალური კაპიტალის დაკარგვის გარეშე.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## ძირითადი ფუნქციონალი
+- **პორტფელის კრიზისების სიმულაცია:** ითვლის მაქსიმალურ ვარდნას (`Max Drawdown`), მინიმალურ ღირებულებას და კაპიტალის აღდგენის სავარაუდო დროს.
+- **სავალუტო რისკის მოდელირება (`USD $` / `GEL ₾`):** World Bank-ის ოფიციალური გაცვლითი კურსის (`PA.NUS.FCRF`) მიხედვით აჩვენებს, როგორ მოქმედებს დოლარი/ლარის კურსის ცვლილება პორტფელზე.
+- **Panic Sell vs. Hold შედარება:** ქცევითი ფინანსების მოდული, რომელიც აჩვენებს ფსკერზე პანიკურ გაყიდვასა და 5-წლიან მოთმინებას შორის ფულად სხვაობას.
+- **AI Auto-Rebalance & Risk Analyst (Gemini AI):** აგენტი აანალიზებს შედეგებს 4 სტრუქტურირებულ პუნქტად ქართულ ენაზე და ერთი კლიკით სთავაზობს ოპტიმიზებულ განაწილებას.
+- **ინტერაქტიული მაკრო-გრაფიკები:** ჩაშენებული **Our World in Data** ვიჯეტები აშშ-ისა და საქართველოს რეალური მშპ-ს ზრდისა და ინფლაციის შესადარებლად.
+- **User Discovery კვლევის პლატფორმა (`/research`):** 15-კითხვიანი სტრუქტურირებული კითხვარი მომხმარებელთა ქცევის შესასწავლად.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## მონაცემთა წყაროები და ტექნოლოგიები
+- **Frontend & Backend:** Next.js (App Router), React, TypeScript, Tailwind CSS
+- **AI მოდელი:** Google Gemini API (`gemini-3.8-flash` / `gemini-3.8-flash-lite`)
+- **საბაზრო და მაკრო მონაცემები:**
+  - [Federal Reserve Economic Data (FRED)](https://fred.stlouisfed.org/)
+  - [World Bank Open Data API](https://data.worldbank.org/) (`NY.GDP.MKTP.KD.ZG`, `FP.CPI.TOTL.ZG`, `PA.NUS.FCRF`)
+  - [Our World in Data](https://ourworldindata.org/)
+- **Deployment:** Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## დიზაინ-სისტემა, ანიმაცია და რესურსების ლიცენზიები
+ინტერფეისის დაპროექტებისას გამოყენებულია შემდეგი 3 რესურსი:
+1. **shadcn/ui (`ui.shadcn.com`)** — ბარათების, ფორმებისა და სეგმენტირებული ღილაკების იერარქია (**MIT License**, უფასო/Open Source).
+2. **Aceternity UI (`ui.aceternity.com`)** — Dark-Mode (`#07090E`), ბადისებრი ფონი და AI ბლოკის მნათობი აქცენტები (**MIT License**, უფასო კომპონენტები).
+3. **Motion (`motion.dev`)** — შედეგების რბილი გამოჩენის (`fadeSlideUp`) და ინტერაქტიული გადასვლების პრინციპები `prefers-reduced-motion` ხელმისაწვდომობის სრული დაცვით (**MIT License**, უფასო).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## ლოკალურად გაშვება
+1. დააყენეთ ბიბლიოთეკები: `npm install`
+2. `.env.local` ფაილში დაამატეთ: `GEMINI_API_KEY=თქვენი_გასაღები`
+3. გაუშვით სერვერი: `npm run dev`
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> *დისქლეიმერი: სიმულაცია ატარებს საგანმანათლებლო და კვლევით ხასიათს და არ წარმოადგენს საინვესტიციო რჩევას.*

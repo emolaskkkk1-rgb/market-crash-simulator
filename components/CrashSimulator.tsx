@@ -342,7 +342,7 @@ export default function CrashSimulator() {
         )}
 
         {result && (
-          <div className="mt-8 space-y-5 border-t border-white/10 pt-6">
+          <div className="mt-8 space-y-5 border-t border-white/10 pt-6 animate-fade-slide-up">
             {isOptimized && savedByAi !== null && (
               <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-200 flex items-center justify-between">
                 <span>
@@ -467,7 +467,7 @@ export default function CrashSimulator() {
               </div>
             )}
 
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5">
+            <div className="rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-[#131722] to-[#0D1017] p-5 ai-glow-card">
               <div className="text-xs font-semibold text-amber-400 mb-2">
                 AI რისკ-ანალიტიკოსის დასკვნა
               </div>
