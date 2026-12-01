@@ -1,252 +1,276 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import React, { useState } from 'react';
 
 interface SimulationResult {
-  scenario: string;
+  scenarioName: string;
   period: string;
-  maxDrawdownPercent: number;
-  dollarChange: number;
-  lowestValue: number;
-  recoveryMonths: number;
-  aiAnalysis: string;
-  metadata: {
-    source: string;
-    sourceUrl: string;
-    sp500Latest: number | null;
-    sp500Date: string;
-    analyzedAt: string;
+  portfolioReturnPct: number;
+  finalCapital: number;
+  pnl: number;
+  macroData?: {
+    year: string;
+    usGdp: number | null;
+    usInflation: number | null;
+    geoGdp: number | null;
+    geoInflation: number | null;
   };
+  analysis: string;
 }
 
+const RECOVERY_MONTHS: Record<string, number> = {
+  '2008': 49,
+  '2020': 5,
+  '2022': 24,
+  '2000': 56,
+};
+
 export default function CrashSimulator() {
-  const [amount, setAmount] = useState<number>(10000);
+  const [capital, setCapital] = useState<number>(10000);
+  const [scenario, setScenario] = useState<string>('2008');
   const [stocks, setStocks] = useState<number>(60);
   const [bonds, setBonds] = useState<number>(20);
   const [gold, setGold] = useState<number>(10);
   const [cash, setCash] = useState<number>(10);
-  const [scenario, setScenario] = useState<string>("2008_gfc");
 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SimulationResult | null>(null);
 
-  const totalPercent = stocks + bonds + gold + cash;
+  const totalWeight = stocks + bonds + gold + cash;
 
-  async function handleSimulate(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setResult(null);
-
-    if (totalPercent !== 100) {
-      setError(`პორტფელის ჯამი უნდა იყოს ზუსტად 100% (ამჟამად არის ${totalPercent}%).`);
+  const handleSimulate = async () => {
+    if (totalWeight !== 100) {
+      setError('აქტივების ჯამური განაწილება უნდა იყოს ზუსტად 100%.');
       return;
     }
 
     setLoading(true);
+    setError(null);
+
     try {
-      const res = await fetch("/api/simulate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount, stocks, bonds, gold, cash, scenario }),
+      const res = await fetch('/api/simulate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          capital,
+          scenario,
+          weights: { stocks, bonds, gold, cash },
+        }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "მოხდა შეცდომა სიმულაციისას.");
+        throw new Error(data.error || 'სიმულაციის შეცდომა');
       }
 
       setResult(data);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "ქსელის შეცდომა.");
+    } catch (err: any) {
+      setError(err.message || 'AI აგენტთან დაკავშირება ვერ მოხერხდა.');
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   return (
-    <section
-      id="simulator"
-      className="w-full max-w-4xl mx-auto my-12 p-6 md:p-8 rounded-2xl border border-zinc-800 bg-zinc-950/90 text-zinc-100 shadow-2xl"
-    >
-      <div className="mb-6">
-        <span className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-          AI Stress-Test &amp; Risk Agent
-        </span>
-        <h2 className="text-2xl md:text-3xl font-bold mt-1">
-          პორტფელის კრიზისების სიმულატორი
-        </h2>
-        <p className="text-sm text-zinc-400 mt-1">
-          აირჩიე აქტივების განაწილება და კრიზისის სცენარი — AI აგენტი გამოთვლის Max Drawdown-ს და
-          მოგცემს რისკის შეფასებას FRED-ის რეალურ მონაცემებზე დაყრდნობით.
-        </p>
-      </div>
+    <section className="mx-auto mt-10 mb-14 max-w-5xl px-4">
+      <div className="rounded-2xl border border-amber-500/20 bg-[#0D1017]/90 p-6 sm:p-8 shadow-2xl backdrop-blur">
+        <div className="mb-6">
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
+            AI STRESS-TEST & RISK AGENT • FRED + WORLD BANK API
+          </span>
+          <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
+            პორტფელის კრიზისების სიმულატორი
+          </h2>
+          <p className="mt-2 text-sm text-zinc-400">
+            აირჩიე აქტივების განაწილება და კრიზისის სცენარი — AI აგენტი გამოთვლის Max Drawdown-ს და გააანალიზებს რისკს FRED-ისა და World Bank-ის რეალურ მაკროეკონომიკურ მონაცემებზე დაყრდნობით.
+          </p>
+        </div>
 
-      <form onSubmit={handleSimulate} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-6">
           <div>
-            <label className="block text-sm text-zinc-300 mb-1">საწყისი კაპიტალი ($)</label>
+            <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+              საწყისი კაპიტალი ($)
+            </label>
             <input
               type="number"
               min={100}
               step={100}
-              value={amount}
-              onChange={(e) => setAmount(Number(e.target.value))}
-              className="w-full rounded-lg bg-zinc-900 border border-zinc-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400"
-              required
+              value={capital}
+              onChange={(e) => setCapital(Number(e.target.value))}
+              className="w-full rounded-xl border border-white/10 bg-[#131722] px-4 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm text-zinc-300 mb-1">ისტორიული კრიზისის სცენარი</label>
+            <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+              ისტორიული კრიზისის სცენარი
+            </label>
             <select
               value={scenario}
               onChange={(e) => setScenario(e.target.value)}
-              className="w-full rounded-lg bg-zinc-900 border border-zinc-700 px-3 py-2 text-white focus:outline-none focus:border-amber-400"
+              className="w-full rounded-xl border border-white/10 bg-[#131722] px-4 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
             >
-              <option value="2008_gfc">2008 გლობალური ფინანსური კრიზისი (-56.8% S&amp;P 500)</option>
-              <option value="2020_covid">2020 COVID-19 პანდემიური შოკი (-33.9% S&amp;P 500)</option>
-              <option value="2022_inflation">2022 ინფლაცია და განაკვეთების ზრდა (-25.4% S&amp;P 500)</option>
+              <option value="2008">2008 გლობალური ფინანსური კრიზისი (-56.8% S&P 500)</option>
+              <option value="2020">2020 COVID-19 ბაზრის ვარდნა (-33.9% S&P 500)</option>
+              <option value="2022">2022 ინფლაციისა და განაკვეთების შოკი (-25.4% S&P 500)</option>
+              <option value="2000">2000 Dot-Com ბუშტის გასკდომა (-49.1% S&P 500)</option>
             </select>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
-            <label className="block text-xs text-zinc-400">აქციები (S&amp;P 500) %</label>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-6">
+          <div className="rounded-xl border border-white/10 bg-[#131722]/80 p-3.5">
+            <label className="block text-[11px] text-zinc-400 mb-1">აქციები (S&P 500) %</label>
             <input
               type="number"
               min={0}
               max={100}
               value={stocks}
               onChange={(e) => setStocks(Number(e.target.value))}
-              className="w-full mt-1 bg-transparent text-lg font-bold text-white focus:outline-none"
+              className="w-full bg-transparent text-base font-semibold text-white focus:outline-none"
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
-            <label className="block text-xs text-zinc-400">ობლიგაციები %</label>
+          <div className="rounded-xl border border-white/10 bg-[#131722]/80 p-3.5">
+            <label className="block text-[11px] text-zinc-400 mb-1">ობლიგაციები %</label>
             <input
               type="number"
               min={0}
               max={100}
               value={bonds}
               onChange={(e) => setBonds(Number(e.target.value))}
-              className="w-full mt-1 bg-transparent text-lg font-bold text-white focus:outline-none"
+              className="w-full bg-transparent text-base font-semibold text-white focus:outline-none"
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
-            <label className="block text-xs text-zinc-400">ოქრო (Gold) %</label>
+          <div className="rounded-xl border border-white/10 bg-[#131722]/80 p-3.5">
+            <label className="block text-[11px] text-zinc-400 mb-1">ოქრო (Gold) %</label>
             <input
               type="number"
               min={0}
               max={100}
               value={gold}
               onChange={(e) => setGold(Number(e.target.value))}
-              className="w-full mt-1 bg-transparent text-lg font-bold text-white focus:outline-none"
+              className="w-full bg-transparent text-base font-semibold text-white focus:outline-none"
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
-            <label className="block text-xs text-zinc-400">ნაღდი ფული (Cash) %</label>
+          <div className="rounded-xl border border-white/10 bg-[#131722]/80 p-3.5">
+            <label className="block text-[11px] text-zinc-400 mb-1">ნაღდი ფული (Cash) %</label>
             <input
               type="number"
               min={0}
               max={100}
               value={cash}
               onChange={(e) => setCash(Number(e.target.value))}
-              className="w-full mt-1 bg-transparent text-lg font-bold text-white focus:outline-none"
+              className="w-full bg-transparent text-base font-semibold text-white focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="text-sm">
-            ჯამური განაწილება:{" "}
-            <span
-              className={`font-bold ${
-                totalPercent === 100 ? "text-emerald-400" : "text-rose-400"
-              }`}
-            >
-              {totalPercent}%
-            </span>{" "}
-            {totalPercent !== 100 && "(უნდა იყოს 100%)"}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="text-xs text-zinc-400">
+            ჯამური განაწილება:{' '}
+            <span className={totalWeight === 100 ? 'font-semibold text-emerald-400' : 'font-semibold text-rose-400'}>
+              {totalWeight}%
+            </span>
           </div>
 
           <button
-            type="submit"
-            disabled={loading || totalPercent !== 100}
-            className="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold transition cursor-pointer"
+            type="button"
+            onClick={handleSimulate}
+            disabled={loading || totalWeight !== 100}
+            className="rounded-xl bg-amber-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-50"
           >
-            {loading ? "AI აგენტი აანალიზებს..." : "სიმულაციის გაშვება"}
+            {loading ? 'მონაცემები იტვირთება...' : 'სიმულაციის გაშვება'}
           </button>
         </div>
-      </form>
 
-      {error && (
-        <div className="mt-6 p-4 rounded-xl border border-rose-500/40 bg-rose-950/40 text-rose-200 text-sm">
-          <strong>შეცდომა:</strong> {error}
-        </div>
-      )}
+        {error && (
+          <div className="mt-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+            შეცდომა: {error}
+          </div>
+        )}
 
-      {result && (
-        <div className="mt-8 space-y-6 border-t border-zinc-800 pt-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800">
-              <div className="text-xs text-zinc-400">Max Drawdown (ვარდნა)</div>
-              <div className="text-2xl font-bold text-rose-400 mt-1">
-                {result.maxDrawdownPercent}%
+        {result && (
+          <div className="mt-8 space-y-5 border-t border-white/10 pt-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="rounded-xl border border-white/10 bg-[#131722] p-4">
+                <div className="text-xs text-zinc-400">Max Drawdown (ვარდნა)</div>
+                <div className={`mt-1 text-2xl font-bold ${result.portfolioReturnPct < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                  {result.portfolioReturnPct > 0 ? `+${result.portfolioReturnPct}%` : `${result.portfolioReturnPct}%`}
+                </div>
+                <div className="mt-1 text-xs text-zinc-500">
+                  {result.pnl >= 0 ? `+$${result.pnl.toLocaleString()}` : `-$${Math.abs(result.pnl).toLocaleString()}`}
+                </div>
               </div>
-              <div className="text-xs text-zinc-400 mt-1">
-                ${result.dollarChange.toLocaleString()}
+
+              <div className="rounded-xl border border-white/10 bg-[#131722] p-4">
+                <div className="text-xs text-zinc-400">მინიმალური ღირებულება</div>
+                <div className="mt-1 text-2xl font-bold text-white">
+                  ${result.finalCapital.toLocaleString()}
+                </div>
+                <div className="mt-1 text-xs text-zinc-500">{result.period}</div>
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-[#131722] p-4">
+                <div className="text-xs text-zinc-400">აღდგენის სავარაუდო დრო</div>
+                <div className="mt-1 text-2xl font-bold text-amber-400">
+                  ~{RECOVERY_MONTHS[scenario] || 36} თვე
+                </div>
+                <div className="mt-1 text-xs text-zinc-500">ისტორიული ტემპით</div>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800">
-              <div className="text-xs text-zinc-400">მინიმალური ღირებულება</div>
-              <div className="text-2xl font-bold text-amber-400 mt-1">
-                ${result.lowestValue.toLocaleString()}
+            {result.macroData && (
+              <div className="rounded-xl border border-sky-500/20 bg-sky-950/10 p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-semibold text-sky-400">
+                    World Bank Open Data — მაკროეკონომიკური ფონი ({result.macroData.year} წ.)
+                  </span>
+                  <span className="text-[11px] text-zinc-500">api.worldbank.org/v2</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="rounded-lg bg-[#131722]/90 p-3 border border-white/5">
+                    <div className="text-zinc-400">აშშ მშპ ზრდა</div>
+                    <div className="mt-1 text-sm font-semibold text-white">
+                      {result.macroData.usGdp !== null ? `${result.macroData.usGdp}%` : 'N/A'}
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-[#131722]/90 p-3 border border-white/5">
+                    <div className="text-zinc-400">აშშ ინფლაცია</div>
+                    <div className="mt-1 text-sm font-semibold text-white">
+                      {result.macroData.usInflation !== null ? `${result.macroData.usInflation}%` : 'N/A'}
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-[#131722]/90 p-3 border border-white/5">
+                    <div className="text-zinc-400">საქართველო მშპ ზრდა</div>
+                    <div className="mt-1 text-sm font-semibold text-white">
+                      {result.macroData.geoGdp !== null ? `${result.macroData.geoGdp}%` : 'N/A'}
+                    </div>
+                  </div>
+                  <div className="rounded-lg bg-[#131722]/90 p-3 border border-white/5">
+                    <div className="text-zinc-400">საქართველო ინფლაცია</div>
+                    <div className="mt-1 text-sm font-semibold text-white">
+                      {result.macroData.geoInflation !== null ? `${result.macroData.geoInflation}%` : 'N/A'}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="text-xs text-zinc-400 mt-1">{result.period}</div>
-            </div>
+            )}
 
-            <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800">
-              <div className="text-xs text-zinc-400">აღდგენის სავარაუდო დრო</div>
-              <div className="text-2xl font-bold text-emerald-400 mt-1">
-                ~{result.recoveryMonths} თვე
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5">
+              <div className="text-xs font-semibold text-amber-400 mb-2">
+                AI რისკ-ანალიტიკოსის დასკვნა
               </div>
-              <div className="text-xs text-zinc-400 mt-1">ისტორიული ტემპით</div>
+              <div className="text-sm leading-relaxed text-zinc-200 whitespace-pre-line">
+                {result.analysis}
+              </div>
             </div>
           </div>
-
-          <div className="p-5 rounded-xl bg-zinc-900/90 border border-amber-500/30">
-            <div className="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-2">
-              AI რისკ-ანალიტიკოსის დასკვნა
-            </div>
-            <div className="text-sm text-zinc-200 whitespace-pre-line leading-relaxed">
-              {result.aiAnalysis}
-            </div>
-          </div>
-
-          <div className="text-xs text-zinc-500 flex flex-col sm:flex-row sm:justify-between gap-1">
-            <span>
-              წყარო:{" "}
-              <a
-                href={result.metadata.sourceUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="underline hover:text-zinc-300"
-              >
-                {result.metadata.source}
-              </a>
-              {result.metadata.sp500Latest &&
-                ` (S&P 500: ${result.metadata.sp500Latest} — ${result.metadata.sp500Date})`}
-            </span>
-            <span>განახლდა: {new Date(result.metadata.analyzedAt).toLocaleString("ka-GE")}</span>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }
