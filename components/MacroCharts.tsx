@@ -1,29 +1,39 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { geoNaturalEarth1, geoPath } from 'd3-geo';
+import * as topojson from 'topojson-client';
+import worldAtlas from 'world-atlas/countries-110m.json';
 
 interface CountryOption {
   code: string;
+  numId: string;
   name: string;
   nameKa: string;
   region: string;
   color: string;
-  coords: { x: number; y: number };
 }
 
 const COUNTRIES: CountryOption[] = [
-  { code: 'GEO', name: 'Georgia', nameKa: 'საქართველო', region: 'Europe & Central Asia', color: '#F59E0B', coords: { x: 565, y: 118 } },
-  { code: 'USA', name: 'United States', nameKa: 'აშშ', region: 'North America', color: '#38BDF8', coords: { x: 215, y: 122 } },
-  { code: 'DEU', name: 'Germany', nameKa: 'გერმანია', region: 'Europe & Central Asia', color: '#34D399', coords: { x: 485, y: 98 } },
-  { code: 'GBR', name: 'United Kingdom', nameKa: 'დიდი ბრიტანეთი', region: 'Europe & Central Asia', color: '#A78BFA', coords: { x: 452, y: 94 } },
-  { code: 'EST', name: 'Estonia', nameKa: 'ესტონეთი', region: 'Europe & Central Asia', color: '#F472B6', coords: { x: 515, y: 80 } },
-  { code: 'POL', name: 'Poland', nameKa: 'პოლონეთი', region: 'Europe & Central Asia', color: '#2DD4BF', coords: { x: 505, y: 96 } },
-  { code: 'TUR', name: 'Turkey', nameKa: 'თურქეთი', region: 'Europe & Central Asia', color: '#FB7185', coords: { x: 545, y: 126 } },
-  { code: 'JPN', name: 'Japan', nameKa: 'იაპონია', region: 'East Asia & Pacific', color: '#60A5FA', coords: { x: 785, y: 132 } },
-  { code: 'CHN', name: 'China', nameKa: 'ჩინეთი', region: 'East Asia & Pacific', color: '#FBBF24', coords: { x: 710, y: 138 } },
+  { code: 'GEO', numId: '268', name: 'Georgia', nameKa: 'საქართველო', region: 'Europe & Central Asia', color: '#F59E0B' },
+  { code: 'USA', numId: '840', name: 'United States', nameKa: 'აშშ', region: 'North America', color: '#38BDF8' },
+  { code: 'DEU', numId: '276', name: 'Germany', nameKa: 'გერმანია', region: 'Europe & Central Asia', color: '#34D399' },
+  { code: 'GBR', numId: '826', name: 'United Kingdom', nameKa: 'დიდი ბრიტანეთი', region: 'Europe & Central Asia', color: '#A78BFA' },
+  { code: 'FRA', numId: '250', name: 'France', nameKa: 'საფრანგეთი', region: 'Europe & Central Asia', color: '#EC4899' },
+  { code: 'EST', numId: '233', name: 'Estonia', nameKa: 'ესტონეთი', region: 'Europe & Central Asia', color: '#F472B6' },
+  { code: 'POL', numId: '616', name: 'Poland', nameKa: 'პოლონეთი', region: 'Europe & Central Asia', color: '#2DD4BF' },
+  { code: 'TUR', numId: '792', name: 'Turkey', nameKa: 'თურქეთი', region: 'Europe & Central Asia', color: '#FB7185' },
+  { code: 'UKR', numId: '804', name: 'Ukraine', nameKa: 'უკრაინა', region: 'Europe & Central Asia', color: '#FACC15' },
+  { code: 'JPN', numId: '392', name: 'Japan', nameKa: 'იაპონია', region: 'East Asia & Pacific', color: '#60A5FA' },
+  { code: 'CHN', numId: '156', name: 'China', nameKa: 'ჩინეთი', region: 'East Asia & Pacific', color: '#F97316' },
+  { code: 'IND', numId: '356', name: 'India', nameKa: 'ინდოეთი', region: 'South Asia', color: '#10B981' },
+  { code: 'BRA', numId: '076', name: 'Brazil', nameKa: 'ბრაზილია', region: 'Latin America', color: '#84CC16' },
+  { code: 'CAN', numId: '124', name: 'Canada', nameKa: 'კანადა', region: 'North America', color: '#06B6D4' },
+  { code: 'AUS', numId: '036', name: 'Australia', nameKa: 'ავსტრალია', region: 'East Asia & Pacific', color: '#8B5CF6' },
 ];
 
+const NUM_TO_COUNTRY = Object.fromEntries(COUNTRIES.map((c) => [c.numId, c]));
 const YEARS = Array.from({ length: 30 }, (_, i) => 1995 + i);
 
 function buildSmoothPath(points: { x: number; y: number }[]) {
@@ -45,6 +55,14 @@ export default function MacroCharts() {
   const [yearIndex, setYearIndex] = useState<number>(YEARS.length - 1);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [showDrawer, setShowDrawer] = useState<boolean>(true);
+  const [hoveredMapCountry, setHoveredMapCountry] = useState<{
+    name: string;
+    code?: string;
+    val?: number;
+    x: number;
+    y: number;
+  } | null>(null);
+
   const [dataCache, setDataCache] = useState<Record<string, Record<string, Record<number, number>>>>({
     gdp: {},
     inflation: {},
@@ -54,6 +72,26 @@ export default function MacroCharts() {
 
   const activeYear = YEARS[yearIndex];
   const wbCode = indicator === 'gdp' ? 'NY.GDP.MKTP.KD.ZG' : 'FP.CPI.TOTL.ZG';
+
+  // Build real world map paths using d3-geo + world-atlas TopoJSON
+  const mapFeatures = useMemo(() => {
+    const topo = worldAtlas as any;
+    const geoJson = topojson.feature(topo, topo.objects.countries) as any;
+    const projection = geoNaturalEarth1().scale(155).translate([430, 175]);
+    const pathGenerator = geoPath().projection(projection);
+
+    return (geoJson.features || [])
+      .filter((f: any) => String(f.id) !== '010') // exclude Antarctica for cleaner view
+      .map((f: any) => {
+        const numId = String(f.id).padStart(3, '0');
+        return {
+          id: numId,
+          name: f.properties?.name || 'Country',
+          d: pathGenerator(f) || '',
+          matchedCountry: NUM_TO_COUNTRY[numId],
+        };
+      });
+  }, []);
 
   useEffect(() => {
     const missing = COUNTRIES.map((c) => c.code).filter(
@@ -65,7 +103,7 @@ export default function MacroCharts() {
     setLoadingData(true);
 
     const codesParam = missing.join(';');
-    fetch(`https://api.worldbank.org/v2/country/${codesParam}/indicator/${wbCode}?date=1995:2024&format=json&per_page=1000`)
+    fetch(`https://api.worldbank.org/v2/country/${codesParam}/indicator/${wbCode}?date=1995:2024&format=json&per_page=1500`)
       .then((res) => res.json())
       .then((json) => {
         if (cancelled || !Array.isArray(json) || !Array.isArray(json[1])) return;
@@ -168,6 +206,22 @@ export default function MacroCharts() {
     const clamped = Math.max(padL, Math.min(width - padR, relX));
     const idx = Math.round(((clamped - padL) / plotW) * (YEARS.length - 1));
     setYearIndex(Math.max(0, Math.min(YEARS.length - 1, idx)));
+  };
+
+  const getCountryFill = (country?: CountryOption) => {
+    if (!country) return '#151B28';
+    const val = dataCache[indicator]?.[country.code]?.[activeYear];
+    const isSelected = selectedCodes.includes(country.code);
+    if (val === undefined) return isSelected ? '#334155' : '#1E293B';
+    if (indicator === 'gdp') {
+      if (val < 0) return isSelected ? '#F43F5E' : '#9F1239';
+      if (val >= 5) return isSelected ? '#10B981' : '#065F46';
+      return isSelected ? '#38BDF8' : '#0369A1';
+    } else {
+      if (val >= 8) return isSelected ? '#F43F5E' : '#9F1239';
+      if (val >= 4) return isSelected ? '#F59E0B' : '#92400E';
+      return isSelected ? '#38BDF8' : '#0369A1';
+    }
   };
 
   return (
@@ -290,7 +344,7 @@ export default function MacroCharts() {
               </div>
             </div>
 
-            <div className="relative rounded-xl border border-white/[0.07] bg-[#080B11] p-3 sm:p-4 min-h-[320px] flex flex-col justify-center">
+            <div className="relative rounded-xl border border-white/[0.07] bg-[#080B11] p-3 sm:p-4 min-h-[330px] flex flex-col justify-center">
               <AnimatePresence mode="wait">
                 {viewMode === 'line' && (
                   <motion.div
@@ -446,61 +500,94 @@ export default function MacroCharts() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
+                    className="relative"
+                    onMouseLeave={() => setHoveredMapCountry(null)}
                   >
-                    <svg viewBox="0 0 900 260" className="w-full h-[250px] sm:h-[290px]">
-                      <path
-                        d="M110,70 L270,65 L290,145 L220,175 L150,150 Z M420,60 L580,55 L610,145 L440,145 Z M620,75 L820,75 L830,175 L650,175 Z M250,180 L330,180 L310,245 L260,240 Z M460,155 L560,155 L545,235 L475,230 Z"
-                        fill="rgba(255,255,255,0.04)"
-                        stroke="rgba(255,255,255,0.08)"
-                      />
-                      {COUNTRIES.map((c) => {
-                        const val = dataCache[indicator]?.[c.code]?.[activeYear];
-                        const isSelected = selectedCodes.includes(c.code);
-                        const radius =
-                          val !== undefined
-                            ? Math.min(22, Math.max(8, Math.abs(val) * 1.6 + 7))
-                            : 7;
-                        const fill =
-                          val === undefined
-                            ? '#52525B'
-                            : val < 0
-                            ? '#FB7185'
-                            : c.color;
-                        return (
-                          <g
-                            key={c.code}
-                            onClick={() => toggleCountry(c.code)}
-                            className="cursor-pointer"
-                          >
-                            <circle
-                              cx={c.coords.x}
-                              cy={c.coords.y}
-                              r={radius + 5}
-                              fill={fill}
-                              opacity={isSelected ? 0.25 : 0.08}
+                    <svg viewBox="0 0 860 350" className="w-full h-[270px] sm:h-[320px] select-none">
+                      <g>
+                        {mapFeatures.map((feat: any) => {
+                          const c = feat.matchedCountry as CountryOption | undefined;
+                          const isSelected = c ? selectedCodes.includes(c.code) : false;
+                          const val = c ? dataCache[indicator]?.[c.code]?.[activeYear] : undefined;
+
+                          return (
+                            <path
+                              key={feat.id + feat.name}
+                              d={feat.d}
+                              fill={getCountryFill(c)}
+                              stroke={isSelected ? '#FFFFFF' : '#090D16'}
+                              strokeWidth={isSelected ? 1.2 : 0.5}
+                              className={`transition-colors duration-200 ${
+                                c ? 'cursor-pointer hover:brightness-125' : 'opacity-80'
+                              }`}
+                              onClick={() => {
+                                if (c) toggleCountry(c.code);
+                              }}
+                              onMouseMove={(e) => {
+                                const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
+                                if (!rect) return;
+                                setHoveredMapCountry({
+                                  name: c ? `${c.nameKa} (${c.name})` : feat.name,
+                                  code: c?.code,
+                                  val,
+                                  x: e.clientX - rect.left,
+                                  y: e.clientY - rect.top,
+                                });
+                              }}
                             />
-                            <circle
-                              cx={c.coords.x}
-                              cy={c.coords.y}
-                              r={radius}
-                              fill={fill}
-                              stroke={isSelected ? '#FFFFFF' : '#080B11'}
-                              strokeWidth={isSelected ? 2 : 1}
-                            />
-                            <text
-                              x={c.coords.x}
-                              y={c.coords.y - radius - 5}
-                              textAnchor="middle"
-                              className="fill-zinc-200 text-[10px] font-semibold"
-                            >
-                              {c.code} {val !== undefined ? `(${val}%)` : ''}
-                            </text>
-                          </g>
-                        );
-                      })}
+                          );
+                        })}
+                      </g>
                     </svg>
-                    <div className="text-[11px] text-zinc-500 text-center">
-                      დააჭირეთ ქვეყნის წერტილს რუკაზე მის დასამატებლად ({activeYear} წ.)
+
+                    {/* Interactive Hover Tooltip */}
+                    {hoveredMapCountry && (
+                      <div
+                        style={{
+                          left: Math.min(Math.max(hoveredMapCountry.x + 12, 10), 480),
+                          top: Math.max(hoveredMapCountry.y - 45, 10),
+                        }}
+                        className="pointer-events-none absolute z-20 rounded-xl border border-white/15 bg-[#0D1017]/95 px-3 py-2 text-xs shadow-xl backdrop-blur"
+                      >
+                        <div className="font-semibold text-white">{hoveredMapCountry.name}</div>
+                        <div className="mt-0.5 text-[11px] text-zinc-400">
+                          {hoveredMapCountry.val !== undefined ? (
+                            <>
+                              {activeYear} წ.:{' '}
+                              <span
+                                className={`font-mono font-bold ${
+                                  hoveredMapCountry.val < 0 ? 'text-rose-400' : 'text-emerald-400'
+                                }`}
+                              >
+                                {hoveredMapCountry.val > 0
+                                  ? `+${hoveredMapCountry.val}%`
+                                  : `${hoveredMapCountry.val}%`}
+                              </span>
+                              <span className="block text-[10px] text-amber-400 mt-0.5">
+                                დააჭირეთ შესადარებლად
+                              </span>
+                            </>
+                          ) : (
+                            <span>მონაცემი ხელმისაწვდომია ფილტრის ქვეყნებისთვის</span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Map Legend */}
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400 px-1">
+                      <span>დააჭირეთ ქვეყანას რუკაზე მის ასარჩევად ({activeYear} წ.)</span>
+                      <div className="flex items-center gap-3">
+                        <span className="flex items-center gap-1">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" /> ვარდნა (&lt;0%)
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-sky-400" /> ზომიერი (0–5%)
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> მაღალი (&gt;5%)
+                        </span>
+                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -609,9 +696,11 @@ export default function MacroCharts() {
                   <option value="Europe & Central Asia">Europe & Central Asia</option>
                   <option value="North America">North America</option>
                   <option value="East Asia & Pacific">East Asia & Pacific</option>
+                  <option value="South Asia">South Asia</option>
+                  <option value="Latin America">Latin America</option>
                 </select>
 
-                <div className="max-h-[245px] overflow-y-auto space-y-1.5 pr-1">
+                <div className="max-h-[255px] overflow-y-auto space-y-1.5 pr-1">
                   {filteredCountries.map((country) => {
                     const checked = selectedCodes.includes(country.code);
                     const val = dataCache[indicator]?.[country.code]?.[activeYear];
