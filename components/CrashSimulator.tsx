@@ -75,16 +75,39 @@ export default function CrashSimulator() {
   return (
     <section className="mx-auto mt-10 mb-14 max-w-5xl px-4">
       <div className="rounded-2xl border border-amber-500/20 bg-[#0D1017]/90 p-6 sm:p-8 shadow-2xl backdrop-blur">
-        <div className="mb-6">
+        <div className="mb-7">
           <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
             AI STRESS-TEST & RISK AGENT • FRED + WORLD BANK API
           </span>
-          <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
+          <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white">
             პორტფელის კრიზისების სიმულატორი
           </h2>
-          <p className="mt-2 text-sm text-zinc-400">
-            აირჩიე აქტივების განაწილება და კრიზისის სცენარი — AI აგენტი გამოთვლის Max Drawdown-ს და გააანალიზებს რისკს FRED-ისა და World Bank-ის რეალურ მაკროეკონომიკურ მონაცემებზე დაყრდნობით.
+          <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-zinc-300">
+            გამოსცადე შენი დანაზოგი ან საინვესტიციო პორტფელი ბოლო 25 წლის ყველაზე მძიმე ფინანსურ კრიზისებში — რეალური თანხის დაკარგვის გარეშე. მიუთითე სასურველი კაპიტალი, გაანაწილე პროცენტები აქტივებზე და AI რისკ-ანალიტიკოსი წამებში გაჩვენებს, როგორ გადაიტანდა შენი პორტფელი ბაზრის ვარდნას.
           </p>
+
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
+              <div className="text-xs font-semibold text-amber-400">1. რას დაგითვლის</div>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                კრიზისის პიკზე მაქსიმალურ ზარალს (Max Drawdown), კაპიტალის მინიმალურ ნიშნულსა და თანხის სრულად აღდგენის სავარაუდო დროს.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
+              <div className="text-xs font-semibold text-sky-400">2. რას ეყრდნობა</div>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                აშშ-ის ფედერალური რეზერვის (FRED) ისტორიულ ბაზრის მონაცემებსა და World Bank-ის რეალურ მშპ-სა და ინფლაციის მაჩვენებლებს.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
+              <div className="text-xs font-semibold text-emerald-400">3. რისთვის გამოიყენებ</div>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                რისკების წინასწარ შესაფასებლად, პორტფელის უსაფრთხოდ დასაბალანსებლად და კრიზისის დროს პანიკური გადაწყვეტილებების თავიდან ასაცილებლად.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-6">
@@ -197,7 +220,7 @@ export default function CrashSimulator() {
           <div className="mt-8 space-y-5 border-t border-white/10 pt-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-white/10 bg-[#131722] p-4">
-                <div className="text-xs text-zinc-400">Max Drawdown (ვარდნა)</div>
+                <div className="text-xs text-zinc-400">Max Drawdown (მაქს. ვარდნა)</div>
                 <div className={`mt-1 text-2xl font-bold ${result.portfolioReturnPct < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
                   {result.portfolioReturnPct > 0 ? `+${result.portfolioReturnPct}%` : `${result.portfolioReturnPct}%`}
                 </div>
