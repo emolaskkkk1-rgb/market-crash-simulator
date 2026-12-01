@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import CrashSimulator from "@/components/CrashSimulator";
+import MacroCharts from "@/components/MacroCharts";
 
 type FormState = {
   consent: boolean;
@@ -135,6 +136,7 @@ export default function ResearchPage() {
         </div>
       </header>
 <CrashSimulator />
+      <MacroCharts />
       <main className="relative z-10 mx-auto max-w-4xl px-6 pt-14 pb-24">
         <section className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 font-mono text-xs text-amber-300">
