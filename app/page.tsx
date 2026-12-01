@@ -27,7 +27,7 @@ export default function HomePage() {
                 Market Crash Simulator
               </div>
               <div className="text-[11px] text-zinc-500">
-                FRED & World Bank AI Stress-Testing Lab
+                AI Portfolio Stress-Testing Lab
               </div>
             </div>
           </Link>
@@ -50,10 +50,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-5xl px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="font-semibold text-zinc-300">
-              Market Crash Simulator — BTU Final Project
+              Market Crash Simulator
             </div>
             <p className="mt-1 max-w-xl text-[11px] leading-relaxed text-zinc-500">
-              მონაცემთა წყაროები: Federal Reserve Economic Data (FRED), World Bank Open Data API (NY.GDP.MKTP.KD.ZG, FP.CPI.TOTL.ZG, PA.NUS.FCRF) და Our World in Data. სიმულაცია ატარებს საგანმანათლებლო ხასიათს და არ წარმოადგენს საინვესტიციო რჩევას.
+              მონაცემთა წყაროები: Federal Reserve (FRED), World Bank Open Data და Our World in Data. სიმულაცია ატარებს საგანმანათლებლო ხასიათს და არ წარმოადგენს საინვესტიციო რჩევას.
             </p>
           </div>
           <div className="flex gap-4 shrink-0">
