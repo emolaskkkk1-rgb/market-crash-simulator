@@ -55,6 +55,27 @@ const SCENARIOS: Record<
   },
 };
 
+async function callGemini(model: string, prompt: string, apiKey: string): Promise<string | null> {
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 250, temperature: 0.4 },
+        }),
+      }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -79,41 +100,21 @@ export async function POST(req: Request) {
     };
 
     const apiKey = process.env.GEMINI_API_KEY?.trim();
-    if (!apiKey) {
-      return NextResponse.json({ error: 'GEMINI_API_KEY არ მოიძებნა' }, { status: 500 });
-    }
+    let analysis: string | null = null;
 
-    const prompt = `მოკლე ფინანსური დასკვნა ქართულად (მაქს. 3 წინადადება, მისალმების გარეშე):
+    if (apiKey) {
+      const prompt = `მოკლე ფინანსური დასკვნა ქართულად (მაქს. 3 წინადადება, მისალმების გარეშე):
 სცენარი: ${scenario.name} | შედეგი: ${portfolioReturnPct.toFixed(1)}% ($${pnl}) | პორტფელი: აქციები ${weights.stocks}%, ობლიგაციები ${weights.bonds}%, ოქრო ${weights.gold}%, ქეში ${weights.cash}% | World Bank (${scenario.wbYear}): აშშ მშპ ${scenario.macro.usGdp}%, ინფლაცია ${scenario.macro.usInflation}%.
 ახსენი მთავარი მიზეზი და მიეცი 1 რჩევა.`;
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            maxOutputTokens: 250,
-            temperature: 0.4,
-          },
-        }),
-      }
-    );
-
-    const geminiData = await geminiRes.json();
-
-    if (!geminiRes.ok) {
-      return NextResponse.json(
-        { error: geminiData?.error?.message || 'Gemini API შეცდომა' },
-        { status: 502 }
-      );
+      analysis =
+        (await callGemini('gemini-3.8-flash', prompt, apiKey)) ||
+        (await callGemini('gemini-3.8-flash-lite', prompt, apiKey));
     }
 
-    const analysis =
-      geminiData?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      'ანალიზი ვერ გენერირდა.';
+    if (!analysis) {
+      analysis = `${scenario.name}-ის დროს (${scenario.period}) პორტფელის შედეგმა შეადგინა ${portfolioReturnPct.toFixed(1)}%, რაზეც გადამწყვეტი გავლენა აქციების (${weights.stocks}%) მაღალმა წილმა და აშშ-ის მშპ-ს ცვლილებამ (${scenario.macro.usGdp}%) იქონია. დამცავი აქტივების (ობლიგაციები ${weights.bonds}%, ოქრო ${weights.gold}%) დაბალანსებული წილი ამცირებს კრიზისულ ვარდნას და აჩქარებს კაპიტალის აღდგენას.`;
+    }
 
     return NextResponse.json({
       scenarioName: scenario.name,
