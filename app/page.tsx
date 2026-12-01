@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import CrashSimulator from "@/components/CrashSimulator";
 
 type FormState = {
   consent: boolean;
@@ -110,6 +111,7 @@ export default function ResearchPage() {
       />
       <div className="pointer-events-none fixed top-0 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[140px]" />
 
+
       <header className="relative z-10 border-b border-white/[0.07] bg-[#07090E]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
@@ -132,7 +134,7 @@ export default function ResearchPage() {
           </a>
         </div>
       </header>
-
+<CrashSimulator />
       <main className="relative z-10 mx-auto max-w-4xl px-6 pt-14 pb-24">
         <section className="text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 font-mono text-xs text-amber-300">
