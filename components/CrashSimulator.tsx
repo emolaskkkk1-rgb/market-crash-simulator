@@ -33,6 +33,19 @@ const RECOVERY_MONTHS: Record<string, number> = {
   '2000': 56,
 };
 
+const HOLD_5Y_MULTIPLIER: Record<string, number> = {
+  '2008': 1.42,
+  '2020': 1.68,
+  '2022': 1.31,
+  '2000': 1.18,
+};
+
+const PRESETS = [
+  { label: 'კონსერვატიული', weights: { stocks: 20, bonds: 50, gold: 20, cash: 10 } },
+  { label: 'დაბალანსებული (60/40)', weights: { stocks: 60, bonds: 30, gold: 5, cash: 5 } },
+  { label: 'აგრესიული', weights: { stocks: 85, bonds: 5, gold: 5, cash: 5 } },
+];
+
 export default function CrashSimulator() {
   const [capital, setCapital] = useState<number>(10000);
   const [currency, setCurrency] = useState<'USD' | 'GEL'>('USD');
@@ -45,17 +58,32 @@ export default function CrashSimulator() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SimulationResult | null>(null);
+  const [previousBottomCapital, setPreviousBottomCapital] = useState<number | null>(null);
+  const [isOptimized, setIsOptimized] = useState<boolean>(false);
 
   const totalWeight = stocks + bonds + gold + cash;
 
-  const handleSimulate = async () => {
-    if (totalWeight !== 100) {
+  const runSimulation = async (
+    customWeights?: { stocks: number; bonds: number; gold: number; cash: number },
+    optimizedMode = false
+  ) => {
+    const w = customWeights || { stocks, bonds, gold, cash };
+    const sum = w.stocks + w.bonds + w.gold + w.cash;
+
+    if (sum !== 100) {
       setError('აქტივების ჯამური განაწილება უნდა იყოს ზუსტად 100%.');
       return;
     }
 
+    if (optimizedMode && result) {
+      setPreviousBottomCapital(result.finalCapital);
+    } else {
+      setPreviousBottomCapital(null);
+    }
+
     setLoading(true);
     setError(null);
+    setIsOptimized(optimizedMode);
 
     try {
       const res = await fetch('/api/simulate', {
@@ -65,7 +93,7 @@ export default function CrashSimulator() {
           capital,
           currency,
           scenario,
-          weights: { stocks, bonds, gold, cash },
+          weights: w,
         }),
       });
 
@@ -82,6 +110,34 @@ export default function CrashSimulator() {
     }
   };
 
+  const applyPreset = (w: { stocks: number; bonds: number; gold: number; cash: number }) => {
+    setStocks(w.stocks);
+    setBonds(w.bonds);
+    setGold(w.gold);
+    setCash(w.cash);
+    setIsOptimized(false);
+    setPreviousBottomCapital(null);
+  };
+
+  const handleAutoRebalance = () => {
+    const aiWeights =
+      scenario === '2022'
+        ? { stocks: 35, bonds: 15, gold: 30, cash: 20 }
+        : { stocks: 35, bonds: 35, gold: 20, cash: 10 };
+
+    setStocks(aiWeights.stocks);
+    setBonds(aiWeights.bonds);
+    setGold(aiWeights.gold);
+    setCash(aiWeights.cash);
+    runSimulation(aiWeights, true);
+  };
+
+  const holdCapital = result
+    ? Math.round(capital * (HOLD_5Y_MULTIPLIER[scenario] || 1.35))
+    : 0;
+  const savedByAi =
+    result && previousBottomCapital !== null ? result.finalCapital - previousBottomCapital : null;
+
   return (
     <section className="mx-auto mt-10 mb-14 max-w-5xl px-4">
       <div className="rounded-2xl border border-amber-500/20 bg-[#0D1017]/90 p-6 sm:p-8 shadow-2xl backdrop-blur">
@@ -93,28 +149,28 @@ export default function CrashSimulator() {
             პორტფელის კრიზისების სიმულატორი
           </h2>
           <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-zinc-300">
-            გამოსცადე შენი დანაზოგი ან საინვესტიციო პორტფელი ბოლო 25 წლის ყველაზე მძიმე ფინანსურ კრიზისებში — რეალური თანხის დაკარგვის გარეშე. აირჩიე ვალუტა (USD ან GEL), მიუთითე კაპიტალი, გაანაწილე აქტივები და AI რისკ-ანალიტიკოსი გაჩვენებს როგორც საბაზრო, ისე სავალუტო რისკის გავლენას.
+            გამოსცადე შენი დანაზოგი ან საინვესტიციო პორტფელი ბოლო 25 წლის ყველაზე მძიმე ფინანსურ კრიზისებში — რეალური თანხის დაკარგვის გარეშე. აირჩიე ვალუტა (USD ან GEL), გამოიყენე მზა შაბლონები ან გაანაწილე აქტივები თავად.
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
               <div className="text-xs font-semibold text-amber-400">1. რას დაგითვლის</div>
               <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                კრიზისის პიკზე მაქსიმალურ ზარალს (Max Drawdown), კაპიტალის მინიმალურ ნიშნულს, სავალუტო ეფექტსა (USD/GEL) და აღდგენის დროს.
+                მაქსიმალურ ვარდნას (Max Drawdown), პანიკური გაყიდვის vs. მოთმინების სხვაობასა და სავალუტო ეფექტს (USD/GEL).
               </p>
             </div>
 
             <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
               <div className="text-xs font-semibold text-sky-400">2. რას ეყრდნობა</div>
               <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                FRED-ის ისტორიულ ბაზრის მონაცემებსა და World Bank-ის რეალურ მშპ-ს, ინფლაციისა და გაცვლითი კურსის (PA.NUS.FCRF) სტატისტიკას.
+                FRED-ის ისტორიულ ბაზრის მონაცემებსა და World Bank-ის რეალურ მშპ-ს, ინფლაციისა და გაცვლითი კურსის სტატისტიკას.
               </p>
             </div>
 
             <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
               <div className="text-xs font-semibold text-emerald-400">3. რისთვის გამოიყენებ</div>
               <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                საბაზრო და სავალუტო რისკების წინასწარ შესაფასებლად, პორტფელის უსაფრთხოდ დასაბალანსებლად და პანიკური ნაბიჯების ასარიდებლად.
+                რისკების წინასწარ შესაფასებლად, AI Auto-Rebalance-ით პორტფელის დასაცავად და ემოციური ნაბიჯების ასარიდებლად.
               </p>
             </div>
           </div>
@@ -182,6 +238,22 @@ export default function CrashSimulator() {
           </div>
         </div>
 
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-zinc-400">მზა სტრატეგიის შაბლონები:</span>
+          <div className="flex flex-wrap gap-2">
+            {PRESETS.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => applyPreset(p.weights)}
+                className="rounded-lg border border-white/10 bg-[#131722] px-3 py-1.5 text-xs text-zinc-300 transition hover:border-amber-500/40 hover:text-amber-300"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-6">
           <div className="rounded-xl border border-white/10 bg-[#131722]/80 p-3.5">
             <label className="block text-[11px] text-zinc-400 mb-1">აქციები (S&P 500) %</label>
@@ -240,14 +312,27 @@ export default function CrashSimulator() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSimulate}
-            disabled={loading || totalWeight !== 100}
-            className="rounded-xl bg-amber-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-50"
-          >
-            {loading ? 'მონაცემები იტვირთება...' : 'სიმულაციის გაშვება'}
-          </button>
+          <div className="flex flex-wrap gap-3">
+            {result && !isOptimized && (
+              <button
+                type="button"
+                onClick={handleAutoRebalance}
+                disabled={loading}
+                className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
+              >
+                ✨ AI Auto-Rebalance (რისკის შემცირება)
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => runSimulation(undefined, false)}
+              disabled={loading || totalWeight !== 100}
+              className="rounded-xl bg-amber-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-amber-400 disabled:opacity-50"
+            >
+              {loading ? 'მონაცემები იტვირთება...' : 'სიმულაციის გაშვება'}
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -258,6 +343,19 @@ export default function CrashSimulator() {
 
         {result && (
           <div className="mt-8 space-y-5 border-t border-white/10 pt-6">
+            {isOptimized && savedByAi !== null && (
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm text-emerald-200 flex items-center justify-between">
+                <span>
+                  <strong>AI Auto-Rebalance გააქტიურდა:</strong> ახალი განაწილება ({stocks}% აქციები, {bonds}% ობლიგაციები, {gold}% ოქრო, {cash}% ქეში)
+                </span>
+                {savedByAi > 0 && (
+                  <span className="font-bold text-emerald-400">
+                    +{result.symbol}{savedByAi.toLocaleString()} გადარჩენილი კაპიტალი
+                  </span>
+                )}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-white/10 bg-[#131722] p-4">
                 <div className="text-xs text-zinc-400">
@@ -289,13 +387,45 @@ export default function CrashSimulator() {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-rose-500/20 bg-rose-950/10 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-rose-400">
+                    სცენარი A: Panic Sell (ფსკერზე გაყიდვა)
+                  </span>
+                  <span className="text-[11px] text-rose-300/70">ემოციური გადაწყვეტილება</span>
+                </div>
+                <div className="mt-2 text-xl font-bold text-white">
+                  {result.symbol}{result.finalCapital.toLocaleString()}
+                </div>
+                <p className="mt-1 text-xs text-zinc-400">
+                  კრიზისის პიკზე გაყიდვით ზარალი ({result.symbol}{Math.abs(result.pnl).toLocaleString()}) სამუდამოდ ფიქსირდება და კარგავ ბაზრის აღდგენის ეტაპს.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/10 p-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-emerald-400">
+                    სცენარი B: Stay Invested / Hold (მოთმინება)
+                  </span>
+                  <span className="text-[11px] text-emerald-300/70">5-წლიანი ჰორიზონტი</span>
+                </div>
+                <div className="mt-2 text-xl font-bold text-emerald-400">
+                  {result.symbol}{holdCapital.toLocaleString()}
+                </div>
+                <p className="mt-1 text-xs text-zinc-400">
+                  პოზიციის შენარჩუნებით პორტფელი სრულად აღდგება და 5 წელიწადში +{result.symbol}{(holdCapital - result.finalCapital).toLocaleString()}-ით მეტ კაპიტალს ქმნის, ვიდრე Panic Sell.
+                </p>
+              </div>
+            </div>
+
             {result.macroData && (
               <div className="rounded-xl border border-sky-500/20 bg-sky-950/10 p-4">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-semibold text-sky-400">
                     World Bank Open Data — მაკროეკონომიკური და სავალუტო ფონი ({result.macroData.year} წ.)
                   </span>
-                  <span className="text-[11px] text-zinc-500">PA.NUS.FCRF • NY.GDP • FP.CPI</span>
+                  <span className="text-[11px] text-zinc-500">World Bank API</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
                   {result.macroData.fx && (
