@@ -6,62 +6,198 @@ import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import * as topojson from 'topojson-client';
 import worldAtlas from 'world-atlas/countries-110m.json';
 
+type RegionKey = 'ALL' | 'EUROPE_CAUCASUS' | 'AMERICAS' | 'ASIA' | 'MEA' | 'OCEANIA';
+
 interface CountryMeta {
   code: string;
-  numId: string;
-  name: string;
+  iso2: string;
+  nameEn: string;
   nameKa: string;
-  region: string;
+  region: RegionKey;
   color: string;
 }
 
-const GEORGIAN_NAMES: Record<string, string> = {
-  GEO: 'საქართველო',
-  USA: 'აშშ',
-  DEU: 'გერმანია',
-  GBR: 'დიდი ბრიტანეთი',
-  FRA: 'საფრანგეთი',
-  ITA: 'იტალია',
-  ESP: 'ესპანეთი',
-  EST: 'ესტონეთი',
-  LVA: 'ლატვია',
-  LTU: 'ლიეტუვა',
-  POL: 'პოლონეთი',
-  UKR: 'უკრაინა',
-  TUR: 'თურქეთი',
-  ARM: 'სომხეთი',
-  AZE: 'აზერბაიჯანი',
-  JPN: 'იაპონია',
-  CHN: 'ჩინეთი',
-  IND: 'ინდოეთი',
-  BRA: 'ბრაზილია',
-  CAN: 'კანადა',
-  AUS: 'ავსტრალია',
-  KOR: 'სამხრეთ კორეა',
-  NOR: 'ნორვეგია',
-  SWE: 'შვედეთი',
-  CHE: 'შვეიცარია',
-  NLD: 'ნიდერლანდები',
-  CAF: 'ცენტრალური აფრიკის რესპ.',
+const REGION_LABELS: Record<RegionKey, string> = {
+  ALL: 'ყველა რეგიონი',
+  EUROPE_CAUCASUS: 'ევროპა და კავკასია',
+  AMERICAS: 'ჩრდ. და სამხ. ამერიკა',
+  ASIA: 'აზია',
+  MEA: 'ახლო აღმოსავლეთი და აფრიკა',
+  OCEANIA: 'ავსტრალია და ოკეანეთი',
 };
 
-const PALETTE = [
-  '#F59E0B', '#38BDF8', '#34D399', '#A78BFA', '#F472B6',
-  '#2DD4BF', '#FB7185', '#60A5FA', '#FBBF24', '#10B981',
-  '#818CF8', '#E879F9', '#22D3EE', '#FB923C', '#A3E635',
-];
+const COUNTRY_INFO: Record<string, { iso2: string; region: RegionKey; kaOverride?: string }> = {
+  AFG: { iso2: 'AF', region: 'ASIA' },
+  ALB: { iso2: 'AL', region: 'EUROPE_CAUCASUS' },
+  DZA: { iso2: 'DZ', region: 'MEA' },
+  AGO: { iso2: 'AO', region: 'MEA' },
+  ARG: { iso2: 'AR', region: 'AMERICAS' },
+  ARM: { iso2: 'AM', region: 'EUROPE_CAUCASUS' },
+  AUS: { iso2: 'AU', region: 'OCEANIA' },
+  AUT: { iso2: 'AT', region: 'EUROPE_CAUCASUS' },
+  AZE: { iso2: 'AZ', region: 'EUROPE_CAUCASUS' },
+  BHS: { iso2: 'BS', region: 'AMERICAS' },
+  BGD: { iso2: 'BD', region: 'ASIA' },
+  BLR: { iso2: 'BY', region: 'EUROPE_CAUCASUS' },
+  BEL: { iso2: 'BE', region: 'EUROPE_CAUCASUS' },
+  BLZ: { iso2: 'BZ', region: 'AMERICAS' },
+  BEN: { iso2: 'BJ', region: 'MEA' },
+  BTN: { iso2: 'BT', region: 'ASIA' },
+  BOL: { iso2: 'BO', region: 'AMERICAS' },
+  BIH: { iso2: 'BA', region: 'EUROPE_CAUCASUS' },
+  BWA: { iso2: 'BW', region: 'MEA' },
+  BRA: { iso2: 'BR', region: 'AMERICAS' },
+  BRN: { iso2: 'BN', region: 'ASIA' },
+  BGR: { iso2: 'BG', region: 'EUROPE_CAUCASUS' },
+  BFA: { iso2: 'BF', region: 'MEA' },
+  BDI: { iso2: 'BI', region: 'MEA' },
+  KHM: { iso2: 'KH', region: 'ASIA' },
+  CMR: { iso2: 'CM', region: 'MEA' },
+  CAN: { iso2: 'CA', region: 'AMERICAS' },
+  CAF: { iso2: 'CF', region: 'MEA' },
+  TCD: { iso2: 'TD', region: 'MEA' },
+  CHL: { iso2: 'CL', region: 'AMERICAS' },
+  CHN: { iso2: 'CN', region: 'ASIA' },
+  COL: { iso2: 'CO', region: 'AMERICAS' },
+  COG: { iso2: 'CG', region: 'MEA' },
+  COD: { iso2: 'CD', region: 'MEA' },
+  CRI: { iso2: 'CR', region: 'AMERICAS' },
+  HRV: { iso2: 'HR', region: 'EUROPE_CAUCASUS' },
+  CUB: { iso2: 'CU', region: 'AMERICAS' },
+  CYP: { iso2: 'CY', region: 'EUROPE_CAUCASUS' },
+  CZE: { iso2: 'CZ', region: 'EUROPE_CAUCASUS' },
+  DNK: { iso2: 'DK', region: 'EUROPE_CAUCASUS' },
+  DJI: { iso2: 'DJ', region: 'MEA' },
+  DOM: { iso2: 'DO', region: 'AMERICAS' },
+  ECU: { iso2: 'EC', region: 'AMERICAS' },
+  EGY: { iso2: 'EG', region: 'MEA' },
+  SLV: { iso2: 'SV', region: 'AMERICAS' },
+  GNQ: { iso2: 'GQ', region: 'MEA' },
+  ERI: { iso2: 'ER', region: 'MEA' },
+  EST: { iso2: 'EE', region: 'EUROPE_CAUCASUS' },
+  ETH: { iso2: 'ET', region: 'MEA' },
+  FJI: { iso2: 'FJ', region: 'OCEANIA' },
+  FIN: { iso2: 'FI', region: 'EUROPE_CAUCASUS' },
+  FRA: { iso2: 'FR', region: 'EUROPE_CAUCASUS' },
+  GAB: { iso2: 'GA', region: 'MEA' },
+  GMB: { iso2: 'GM', region: 'MEA' },
+  GEO: { iso2: 'GE', region: 'EUROPE_CAUCASUS', kaOverride: 'საქართველო' },
+  DEU: { iso2: 'DE', region: 'EUROPE_CAUCASUS', kaOverride: 'გერმანია' },
+  GHA: { iso2: 'GH', region: 'MEA' },
+  GRC: { iso2: 'GR', region: 'EUROPE_CAUCASUS' },
+  GRL: { iso2: 'GL', region: 'AMERICAS' },
+  GTM: { iso2: 'GT', region: 'AMERICAS' },
+  GIN: { iso2: 'GN', region: 'MEA' },
+  GNB: { iso2: 'GW', region: 'MEA' },
+  GUY: { iso2: 'GY', region: 'AMERICAS' },
+  HTI: { iso2: 'HT', region: 'AMERICAS' },
+  HND: { iso2: 'HN', region: 'AMERICAS' },
+  HUN: { iso2: 'HU', region: 'EUROPE_CAUCASUS' },
+  ISL: { iso2: 'IS', region: 'EUROPE_CAUCASUS' },
+  IND: { iso2: 'IN', region: 'ASIA' },
+  IDN: { iso2: 'ID', region: 'ASIA' },
+  IRN: { iso2: 'IR', region: 'MEA' },
+  IRQ: { iso2: 'IQ', region: 'MEA' },
+  IRL: { iso2: 'IE', region: 'EUROPE_CAUCASUS' },
+  ISR: { iso2: 'IL', region: 'MEA' },
+  ITA: { iso2: 'IT', region: 'EUROPE_CAUCASUS' },
+  CIV: { iso2: 'CI', region: 'MEA' },
+  JAM: { iso2: 'JM', region: 'AMERICAS' },
+  JPN: { iso2: 'JP', region: 'ASIA', kaOverride: 'იაპონია' },
+  JOR: { iso2: 'JO', region: 'MEA' },
+  KAZ: { iso2: 'KZ', region: 'ASIA' },
+  KEN: { iso2: 'KE', region: 'MEA' },
+  PRK: { iso2: 'KP', region: 'ASIA' },
+  KOR: { iso2: 'KR', region: 'ASIA', kaOverride: 'სამხრეთ კორეა' },
+  KWT: { iso2: 'KW', region: 'MEA' },
+  KGZ: { iso2: 'KG', region: 'ASIA' },
+  LAO: { iso2: 'LA', region: 'ASIA' },
+  LVA: { iso2: 'LV', region: 'EUROPE_CAUCASUS' },
+  LBN: { iso2: 'LB', region: 'MEA' },
+  LSO: { iso2: 'LS', region: 'MEA' },
+  LBR: { iso2: 'LR', region: 'MEA' },
+  LBY: { iso2: 'LY', region: 'MEA' },
+  LTU: { iso2: 'LT', region: 'EUROPE_CAUCASUS' },
+  LUX: { iso2: 'LU', region: 'EUROPE_CAUCASUS' },
+  MDG: { iso2: 'MG', region: 'MEA' },
+  MWI: { iso2: 'MW', region: 'MEA' },
+  MYS: { iso2: 'MY', region: 'ASIA' },
+  MLI: { iso2: 'ML', region: 'MEA' },
+  MRT: { iso2: 'MR', region: 'MEA' },
+  MEX: { iso2: 'MX', region: 'AMERICAS' },
+  MDA: { iso2: 'MD', region: 'EUROPE_CAUCASUS' },
+  MNG: { iso2: 'MN', region: 'ASIA' },
+  MNE: { iso2: 'ME', region: 'EUROPE_CAUCASUS' },
+  MAR: { iso2: 'MA', region: 'MEA' },
+  MOZ: { iso2: 'MZ', region: 'MEA' },
+  MMR: { iso2: 'MM', region: 'ASIA' },
+  NAM: { iso2: 'NA', region: 'MEA' },
+  NPL: { iso2: 'NP', region: 'ASIA' },
+  NLD: { iso2: 'NL', region: 'EUROPE_CAUCASUS' },
+  NCL: { iso2: 'NC', region: 'OCEANIA' },
+  NZL: { iso2: 'NZ', region: 'OCEANIA' },
+  NIC: { iso2: 'NI', region: 'AMERICAS' },
+  NER: { iso2: 'NE', region: 'MEA' },
+  NGA: { iso2: 'NG', region: 'MEA' },
+  MKD: { iso2: 'MK', region: 'EUROPE_CAUCASUS' },
+  NOR: { iso2: 'NO', region: 'EUROPE_CAUCASUS' },
+  OMN: { iso2: 'OM', region: 'MEA' },
+  PAK: { iso2: 'PK', region: 'ASIA' },
+  PSE: { iso2: 'PS', region: 'MEA' },
+  PAN: { iso2: 'PA', region: 'AMERICAS' },
+  PNG: { iso2: 'PG', region: 'OCEANIA' },
+  PRY: { iso2: 'PY', region: 'AMERICAS' },
+  PER: { iso2: 'PE', region: 'AMERICAS' },
+  PHL: { iso2: 'PH', region: 'ASIA' },
+  POL: { iso2: 'PL', region: 'EUROPE_CAUCASUS' },
+  PRT: { iso2: 'PT', region: 'EUROPE_CAUCASUS' },
+  PRI: { iso2: 'PR', region: 'AMERICAS' },
+  QAT: { iso2: 'QA', region: 'MEA' },
+  ROU: { iso2: 'RO', region: 'EUROPE_CAUCASUS' },
+  RUS: { iso2: 'RU', region: 'EUROPE_CAUCASUS' },
+  RWA: { iso2: 'RW', region: 'MEA' },
+  SAU: { iso2: 'SA', region: 'MEA' },
+  SEN: { iso2: 'SN', region: 'MEA' },
+  SRB: { iso2: 'RS', region: 'EUROPE_CAUCASUS' },
+  SLE: { iso2: 'SL', region: 'MEA' },
+  SVK: { iso2: 'SK', region: 'EUROPE_CAUCASUS' },
+  SVN: { iso2: 'SI', region: 'EUROPE_CAUCASUS' },
+  SLB: { iso2: 'SB', region: 'OCEANIA' },
+  SOM: { iso2: 'SO', region: 'MEA' },
+  ZAF: { iso2: 'ZA', region: 'MEA' },
+  SSD: { iso2: 'SS', region: 'MEA' },
+  ESP: { iso2: 'ES', region: 'EUROPE_CAUCASUS' },
+  LKA: { iso2: 'LK', region: 'ASIA' },
+  SDN: { iso2: 'SD', region: 'MEA' },
+  SUR: { iso2: 'SR', region: 'AMERICAS' },
+  SWZ: { iso2: 'SZ', region: 'MEA' },
+  SWE: { iso2: 'SE', region: 'EUROPE_CAUCASUS' },
+  CHE: { iso2: 'CH', region: 'EUROPE_CAUCASUS' },
+  SYR: { iso2: 'SY', region: 'MEA' },
+  TJK: { iso2: 'TJ', region: 'ASIA' },
+  TZA: { iso2: 'TZ', region: 'MEA' },
+  THA: { iso2: 'TH', region: 'ASIA' },
+  TLS: { iso2: 'TL', region: 'ASIA' },
+  TGO: { iso2: 'TG', region: 'MEA' },
+  TTO: { iso2: 'TT', region: 'AMERICAS' },
+  TUN: { iso2: 'TN', region: 'MEA' },
+  TUR: { iso2: 'TR', region: 'EUROPE_CAUCASUS', kaOverride: 'თურქეთი' },
+  TKM: { iso2: 'TM', region: 'ASIA' },
+  UGA: { iso2: 'UG', region: 'MEA' },
+  UKR: { iso2: 'UA', region: 'EUROPE_CAUCASUS', kaOverride: 'უკრაინა' },
+  ARE: { iso2: 'AE', region: 'MEA' },
+  GBR: { iso2: 'GB', region: 'EUROPE_CAUCASUS', kaOverride: 'დიდი ბრიტანეთი' },
+  USA: { iso2: 'US', region: 'AMERICAS', kaOverride: 'აშშ' },
+  URY: { iso2: 'UY', region: 'AMERICAS' },
+  UZB: { iso2: 'UZ', region: 'ASIA' },
+  VUT: { iso2: 'VU', region: 'OCEANIA' },
+  VEN: { iso2: 'VE', region: 'AMERICAS' },
+  VNM: { iso2: 'VN', region: 'ASIA' },
+  YEM: { iso2: 'YE', region: 'MEA' },
+  ZMB: { iso2: 'ZM', region: 'MEA' },
+  ZWE: { iso2: 'ZW', region: 'MEA' },
+};
 
-function getCountryColor(code: string) {
-  if (code === 'GEO') return '#F59E0B';
-  if (code === 'USA') return '#38BDF8';
-  let hash = 0;
-  for (let i = 0; i < code.length; i++) {
-    hash = code.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return PALETTE[Math.abs(hash) % PALETTE.length];
-}
-
-// ISO-3166-1 numeric to ISO3 mapping for world-atlas countries
 const NUM_TO_ISO3: Record<string, string> = {
   '004': 'AFG', '008': 'ALB', '012': 'DZA', '024': 'AGO', '032': 'ARG', '036': 'AUS',
   '040': 'AUT', '031': 'AZE', '044': 'BHS', '050': 'BGD', '051': 'ARM', '056': 'BEL',
@@ -94,6 +230,37 @@ const NUM_TO_ISO3: Record<string, string> = {
   '894': 'ZMB',
 };
 
+const PALETTE = [
+  '#F59E0B', '#38BDF8', '#34D399', '#A78BFA', '#F472B6',
+  '#2DD4BF', '#FB7185', '#60A5FA', '#FBBF24', '#10B981',
+  '#818CF8', '#E879F9', '#22D3EE', '#FB923C', '#A3E635',
+];
+
+function getCountryColor(code: string) {
+  if (code === 'GEO') return '#F59E0B';
+  if (code === 'USA') return '#38BDF8';
+  let hash = 0;
+  for (let i = 0; i < code.length; i++) {
+    hash = code.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return PALETTE[Math.abs(hash) % PALETTE.length];
+}
+
+function resolveGeorgianName(iso3: string, fallbackEn: string): string {
+  const info = COUNTRY_INFO[iso3];
+  if (info?.kaOverride) return info.kaOverride;
+  if (info?.iso2 && typeof Intl !== 'undefined' && Intl.DisplayNames) {
+    try {
+      const dn = new Intl.DisplayNames(['ka'], { type: 'region' });
+      const translated = dn.of(info.iso2);
+      if (translated && translated !== info.iso2) return translated;
+    } catch {
+      // fallback
+    }
+  }
+  return fallbackEn;
+}
+
 const YEARS = Array.from({ length: 30 }, (_, i) => 1995 + i);
 
 function buildSmoothPath(points: { x: number; y: number }[]) {
@@ -108,15 +275,16 @@ function buildSmoothPath(points: { x: number; y: number }[]) {
 
 export default function MacroCharts() {
   const [indicator, setIndicator] = useState<'gdp' | 'inflation'>('gdp');
-  const [viewMode, setViewMode] = useState<'line' | 'bar' | 'map' | 'table'>('map');
+  const [viewMode, setViewMode] = useState<'map' | 'line' | 'bar' | 'table'>('map');
   const [selectedCodes, setSelectedCodes] = useState<string[]>(['GEO', 'USA']);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [regionFilter, setRegionFilter] = useState<string>('ALL');
+  const [regionFilter, setRegionFilter] = useState<RegionKey>('ALL');
   const [yearIndex, setYearIndex] = useState<number>(YEARS.length - 1);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [showDrawer, setShowDrawer] = useState<boolean>(true);
   const [hoveredMapCountry, setHoveredMapCountry] = useState<{
-    name: string;
+    nameKa: string;
+    regionKa: string;
     code?: string;
     val?: number;
     yearly?: Record<number, number>;
@@ -124,7 +292,6 @@ export default function MacroCharts() {
     y: number;
   } | null>(null);
 
-  // Global cache for ALL countries: { [indicator]: { [iso3]: { [year]: value } } }
   const [dataCache, setDataCache] = useState<Record<string, Record<string, Record<number, number>>>>({
     gdp: {},
     inflation: {},
@@ -136,7 +303,6 @@ export default function MacroCharts() {
   const activeYear = YEARS[yearIndex];
   const wbCode = indicator === 'gdp' ? 'NY.GDP.MKTP.KD.ZG' : 'FP.CPI.TOTL.ZG';
 
-  // Build world map paths from TopoJSON
   const mapFeatures = useMemo(() => {
     const topo = worldAtlas as any;
     const geoJson = topojson.feature(topo, topo.objects.countries) as any;
@@ -148,16 +314,16 @@ export default function MacroCharts() {
       .map((f: any) => {
         const numId = String(f.id).padStart(3, '0');
         const iso3 = NUM_TO_ISO3[numId];
+        const fallbackEn = f.properties?.name || 'ქვეყანა';
         return {
           id: numId,
           iso3,
-          name: f.properties?.name || 'Country',
+          nameKa: iso3 ? resolveGeorgianName(iso3, fallbackEn) : fallbackEn,
           d: pathGenerator(f) || '',
         };
       });
   }, []);
 
-  // Fetch ALL countries from World Bank API at once (with pagination)
   useEffect(() => {
     if (Object.keys(dataCache[indicator] || {}).length > 50) return;
 
@@ -202,12 +368,13 @@ export default function MacroCharts() {
 
           if (!nextDir[iso3]) {
             const enName = row.country?.value || iso3;
+            const info = COUNTRY_INFO[iso3];
             nextDir[iso3] = {
               code: iso3,
-              numId: '',
-              name: enName,
-              nameKa: GEORGIAN_NAMES[iso3] || enName,
-              region: 'World',
+              iso2: info?.iso2 || '',
+              nameEn: enName,
+              nameKa: resolveGeorgianName(iso3, enName),
+              region: info?.region || 'EUROPE_CAUCASUS',
               color: getCountryColor(iso3),
             };
           }
@@ -270,6 +437,10 @@ export default function MacroCharts() {
     });
   };
 
+  const applyGroupPreset = (codes: string[]) => {
+    setSelectedCodes(codes);
+  };
+
   const allCountriesList = useMemo(() => {
     const list = Object.values(countryDirectory);
     if (list.length > 0) {
@@ -277,27 +448,33 @@ export default function MacroCharts() {
         const aSel = selectedCodes.includes(a.code) ? 0 : 1;
         const bSel = selectedCodes.includes(b.code) ? 0 : 1;
         if (aSel !== bSel) return aSel - bSel;
-        return a.nameKa.localeCompare(b.nameKa);
+        return a.nameKa.localeCompare(b.nameKa, 'ka');
       });
     }
     return [
-      { code: 'GEO', numId: '268', name: 'Georgia', nameKa: 'საქართველო', region: 'World', color: '#F59E0B' },
-      { code: 'USA', numId: '840', name: 'United States', nameKa: 'აშშ', region: 'World', color: '#38BDF8' },
+      { code: 'GEO', iso2: 'GE', nameEn: 'Georgia', nameKa: 'საქართველო', region: 'EUROPE_CAUCASUS' as RegionKey, color: '#F59E0B' },
+      { code: 'USA', iso2: 'US', nameEn: 'United States', nameKa: 'აშშ', region: 'AMERICAS' as RegionKey, color: '#38BDF8' },
     ];
   }, [countryDirectory, selectedCodes]);
 
   const filteredCountries = allCountriesList.filter((c) => {
-    const q = searchQuery.toLowerCase();
-    return c.name.toLowerCase().includes(q) || c.nameKa.toLowerCase().includes(q) || c.code.toLowerCase().includes(q);
+    const matchesRegion = regionFilter === 'ALL' || c.region === regionFilter;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      c.nameKa.toLowerCase().includes(q) ||
+      c.nameEn.toLowerCase().includes(q) ||
+      c.code.toLowerCase().includes(q);
+    return matchesRegion && matchesSearch;
   });
 
   const currentSeries = selectedCodes.map((code) => {
     const meta = countryDirectory[code] || {
       code,
-      numId: '',
-      name: code,
-      nameKa: GEORGIAN_NAMES[code] || code,
-      region: 'World',
+      iso2: COUNTRY_INFO[code]?.iso2 || '',
+      nameEn: code,
+      nameKa: resolveGeorgianName(code, code),
+      region: COUNTRY_INFO[code]?.region || ('EUROPE_CAUCASUS' as RegionKey),
       color: getCountryColor(code),
     };
     const yearly = dataCache[indicator]?.[code] || {};
@@ -351,7 +528,6 @@ export default function MacroCharts() {
     }
   };
 
-  // Helper to build mini sparkline inside Map Hover Tooltip
   const renderTooltipSparkline = (yearly?: Record<number, number>) => {
     if (!yearly) return null;
     const entries = YEARS.map((y, idx) => ({ y, idx, v: yearly[y] })).filter(
@@ -402,12 +578,13 @@ export default function MacroCharts() {
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1017]/95 p-5 sm:p-7 shadow-2xl backdrop-blur-xl">
         <div className="pointer-events-none absolute -top-px left-1/4 right-1/4 h-px bg-gradient-to-r from-transparent via-sky-400/70 to-transparent" />
 
+        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-3 py-0.5">
               <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
               <span className="text-[10px] font-semibold uppercase tracking-widest text-sky-400">
-                WORLD BANK & OWID • GLOBAL MACRO EXPLORER ({allCountriesList.length} ქვეყანა)
+                WORLD BANK & OWID • გლობალური მაკრო-ანალიზი ({allCountriesList.length} ქვეყანა)
               </span>
             </div>
             <h3 className="mt-2 text-xl sm:text-2xl font-bold text-white">
@@ -415,9 +592,6 @@ export default function MacroCharts() {
                 ? 'მშპ-ს წლიური ზრდა (1995–2024)'
                 : 'სამომხმარებლო ინფლაცია CPI (1995–2024)'}
             </h3>
-            <p className="mt-1 text-xs text-zinc-400">
-              დააჭირეთ მსოფლიოს ნებისმიერ ქვეყანას რუკაზე ან მოძებნეთ ფილტრში; გაუშვით Play Time-Lapse.
-            </p>
           </div>
 
           <div className="relative flex rounded-xl border border-white/10 bg-[#131722] p-1 self-start">
@@ -449,38 +623,90 @@ export default function MacroCharts() {
           </div>
         </div>
 
+        {/* View Switcher Toolbar with Clean FinTech SVG Icons */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-y border-white/[0.07] py-3 mb-5">
           <div className="flex flex-wrap gap-1.5">
-            {([
-              { id: 'map', label: '🌍 Map' },
-              { id: 'line', label: '📈 Line' },
-              { id: 'bar', label: '📊 Bar' },
-              { id: 'table', label: '📋 Table' },
-            ] as const).map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                onClick={() => setViewMode(mode.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                  viewMode === mode.id
-                    ? 'bg-white/15 text-white border border-white/20'
-                    : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200 border border-transparent'
-                }`}
-              >
-                {mode.label}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={() => setViewMode('map')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                viewMode === 'map'
+                  ? 'bg-white/15 text-white border border-white/20'
+                  : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200 border border-transparent'
+              }`}
+            >
+              <svg className="h-3.5 w-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              <span>რუკა</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setViewMode('line')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                viewMode === 'line'
+                  ? 'bg-white/15 text-white border border-white/20'
+                  : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200 border border-transparent'
+              }`}
+            >
+              <svg className="h-3.5 w-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                <polyline points="16 7 22 7 22 13" />
+              </svg>
+              <span>ხაზოვანი</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setViewMode('bar')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                viewMode === 'bar'
+                  ? 'bg-white/15 text-white border border-white/20'
+                  : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200 border border-transparent'
+              }`}
+            >
+              <svg className="h-3.5 w-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
+              <span>სვეტოვანი</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                viewMode === 'table'
+                  ? 'bg-white/15 text-white border border-white/20'
+                  : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200 border border-transparent'
+              }`}
+            >
+              <svg className="h-3.5 w-3.5 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="3" y1="15" x2="21" y2="15" />
+                <line x1="9" y1="9" x2="9" y2="21" />
+              </svg>
+              <span>ცხრილი</span>
+            </button>
           </div>
 
           <button
             type="button"
             onClick={() => setShowDrawer((s) => !s)}
-            className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
           >
-            ✎ ქვეყნების ფილტრი ({selectedCodes.length})
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+            </svg>
+            <span>ქვეყნების ფილტრი ({selectedCodes.length})</span>
           </button>
         </div>
 
+        {/* Main Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className={showDrawer ? 'lg:col-span-8' : 'lg:col-span-12'}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-[#131722]/80 px-4 py-2.5">
@@ -489,7 +715,7 @@ export default function MacroCharts() {
                 <span className="font-mono text-base font-bold text-white">{activeYear}</span>
                 {loadingData && (
                   <span className="text-[11px] text-sky-400 animate-pulse">
-                    იტვირთება ყველა ქვეყანა...
+                    იტვირთება მონაცემები...
                   </span>
                 )}
               </div>
@@ -505,7 +731,7 @@ export default function MacroCharts() {
                       />
                       <span className="text-zinc-300">{meta.nameKa}:</span>
                       <span className="font-mono font-bold text-white">
-                        {val !== undefined ? `${val > 0 ? '+' : ''}${val}%` : 'N/A'}
+                        {val !== undefined ? `${val > 0 ? '+' : ''}${val}%` : 'არ არის'}
                       </span>
                     </div>
                   );
@@ -532,10 +758,14 @@ export default function MacroCharts() {
                           const yearly = iso3 ? dataCache[indicator]?.[iso3] : undefined;
                           const val = yearly?.[activeYear];
                           const meta = iso3 ? countryDirectory[iso3] : undefined;
+                          const displayNameKa = meta?.nameKa || feat.nameKa;
+                          const displayRegionKa = meta
+                            ? REGION_LABELS[meta.region]
+                            : 'მსოფლიო';
 
                           return (
                             <path
-                              key={feat.id + feat.name}
+                              key={feat.id + feat.nameKa}
                               d={feat.d}
                               fill={getCountryFill(iso3)}
                               stroke={isSelected ? '#FFFFFF' : '#090D16'}
@@ -550,7 +780,8 @@ export default function MacroCharts() {
                                 const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
                                 if (!rect) return;
                                 setHoveredMapCountry({
-                                  name: meta ? `${meta.nameKa} (${meta.name})` : feat.name,
+                                  nameKa: displayNameKa,
+                                  regionKa: displayRegionKa,
                                   code: iso3,
                                   val,
                                   yearly,
@@ -564,7 +795,6 @@ export default function MacroCharts() {
                       </g>
                     </svg>
 
-                    {/* OWID-Style Hover Card with Mini Historical Sparkline */}
                     {hoveredMapCountry && (
                       <div
                         style={{
@@ -574,9 +804,11 @@ export default function MacroCharts() {
                         className="pointer-events-none absolute z-20 w-52 rounded-xl border border-white/15 bg-[#0D1017]/95 p-3 text-xs shadow-2xl backdrop-blur"
                       >
                         <div className="font-bold text-white leading-snug">
-                          {hoveredMapCountry.name}
+                          {hoveredMapCountry.nameKa}
                         </div>
-                        <div className="text-[11px] text-zinc-400 mt-0.5">{activeYear} წ.</div>
+                        <div className="text-[10px] text-zinc-400 mt-0.5">
+                          {hoveredMapCountry.regionKa} • {activeYear} წ.
+                        </div>
                         <div className="mt-1">
                           {hoveredMapCountry.val !== undefined ? (
                             <span
@@ -600,13 +832,16 @@ export default function MacroCharts() {
                       <span>დააჭირეთ ნებისმიერ ქვეყანას შესადარებლად ({activeYear} წ.)</span>
                       <div className="flex items-center gap-3">
                         <span className="flex items-center gap-1">
-                          <span className="h-2.5 w-2.5 rounded-sm bg-rose-600" /> &lt;0%
+                          <span className="h-2.5 w-2.5 rounded-sm bg-[#BE123C]" />
+                          {indicator === 'gdp' ? 'კლება (<0%)' : 'მაღალი (>10%)'}
                         </span>
                         <span className="flex items-center gap-1">
-                          <span className="h-2.5 w-2.5 rounded-sm bg-sky-500" /> 0–5%
+                          <span className="h-2.5 w-2.5 rounded-sm bg-[#0284C7]" />
+                          ზომიერი
                         </span>
                         <span className="flex items-center gap-1">
-                          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600" /> &gt;5%
+                          <span className="h-2.5 w-2.5 rounded-sm bg-[#047857]" />
+                          {indicator === 'gdp' ? 'მაღალი ზრდა (>5%)' : 'დაბალი (<2%)'}
                         </span>
                       </div>
                     </div>
@@ -624,28 +859,31 @@ export default function MacroCharts() {
                       ref={svgRef}
                       viewBox={`0 0 ${width} ${height}`}
                       onPointerMove={handlePointerMove}
-                      className="w-full h-[260px] sm:h-[310px] cursor-crosshair touch-none overflow-visible"
+                      className="w-full h-[270px] sm:h-[310px] overflow-visible cursor-crosshair select-none touch-none"
                     >
-                      {[minVal, Math.round((minVal + maxVal) / 2), maxVal].map((v) => (
-                        <g key={v}>
-                          <line
-                            x1={padL}
-                            y1={getY(v)}
-                            x2={width - padR}
-                            y2={getY(v)}
-                            stroke="rgba(255,255,255,0.06)"
-                            strokeDasharray="4 4"
-                          />
-                          <text
-                            x={padL - 8}
-                            y={getY(v) + 4}
-                            textAnchor="end"
-                            className="fill-zinc-500 font-mono text-[10px]"
-                          >
-                            {v}%
-                          </text>
-                        </g>
-                      ))}
+                      {[0, 0.25, 0.5, 0.75, 1].map((step) => {
+                        const val = minVal + step * range;
+                        const y = getY(val);
+                        return (
+                          <g key={step}>
+                            <line
+                              x1={padL}
+                              y1={y}
+                              x2={width - padR}
+                              y2={y}
+                              stroke="rgba(255,255,255,0.06)"
+                            />
+                            <text
+                              x={padL - 8}
+                              y={y + 4}
+                              textAnchor="end"
+                              className="fill-zinc-500 font-mono text-[10px]"
+                            >
+                              {Math.round(val)}%
+                            </text>
+                          </g>
+                        );
+                      })}
 
                       {minVal < 0 && maxVal > 0 && (
                         <line
@@ -653,9 +891,54 @@ export default function MacroCharts() {
                           y1={getY(0)}
                           x2={width - padR}
                           y2={getY(0)}
-                          stroke="rgba(251, 113, 133, 0.35)"
+                          stroke="rgba(255,255,255,0.22)"
+                          strokeDasharray="4 4"
                         />
                       )}
+
+                      {currentSeries.map(({ meta, yearly }) => {
+                        const pts = YEARS.map((y, idx) => {
+                          const v = yearly[y];
+                          return v !== undefined ? { x: getX(idx), y: getY(v) } : null;
+                        }).filter((p): p is { x: number; y: number } => p !== null);
+
+                        if (pts.length === 0) return null;
+
+                        return (
+                          <path
+                            key={meta.code}
+                            d={buildSmoothPath(pts)}
+                            fill="none"
+                            stroke={meta.color}
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                          />
+                        );
+                      })}
+
+                      <line
+                        x1={getX(yearIndex)}
+                        y1={padT}
+                        x2={getX(yearIndex)}
+                        y2={height - padB}
+                        stroke="rgba(255,255,255,0.35)"
+                      />
+
+                      {currentSeries.map(({ meta, yearly }) => {
+                        const val = yearly[activeYear];
+                        if (val === undefined) return null;
+                        return (
+                          <circle
+                            key={meta.code}
+                            cx={getX(yearIndex)}
+                            cy={getY(val)}
+                            r="4.5"
+                            fill={meta.color}
+                            stroke="#080B11"
+                            strokeWidth="2"
+                          />
+                        );
+                      })}
 
                       {YEARS.map((y, idx) =>
                         idx % 5 === 0 || idx === YEARS.length - 1 ? (
@@ -672,43 +955,6 @@ export default function MacroCharts() {
                           </text>
                         ) : null
                       )}
-
-                      {currentSeries.map(({ meta, yearly }) => {
-                        const pts = YEARS.map((y, i) =>
-                          yearly[y] !== undefined ? { x: getX(i), y: getY(yearly[y]) } : null
-                        ).filter((p): p is { x: number; y: number } => p !== null);
-
-                        const activeVal = yearly[activeYear];
-                        return (
-                          <g key={meta.code}>
-                            <path
-                              d={buildSmoothPath(pts)}
-                              fill="none"
-                              stroke={meta.color}
-                              strokeWidth="2.5"
-                              strokeLinecap="round"
-                            />
-                            {activeVal !== undefined && (
-                              <circle
-                                cx={getX(yearIndex)}
-                                cy={getY(activeVal)}
-                                r="5"
-                                fill={meta.color}
-                                stroke="#080B11"
-                                strokeWidth="2"
-                              />
-                            )}
-                          </g>
-                        );
-                      })}
-
-                      <line
-                        x1={getX(yearIndex)}
-                        y1={padT}
-                        x2={getX(yearIndex)}
-                        y2={height - padB}
-                        stroke="rgba(255,255,255,0.35)"
-                      />
                     </svg>
                   </motion.div>
                 )}
@@ -716,48 +962,46 @@ export default function MacroCharts() {
                 {viewMode === 'bar' && (
                   <motion.div
                     key="bar"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="space-y-3 py-2"
+                    className="space-y-3 py-2 max-h-[300px] overflow-y-auto pr-1"
                   >
-                    <div className="text-xs text-zinc-400 mb-2">
-                      შედარება {activeYear} წლის მონაცემებით:
-                    </div>
-                    {currentSeries
-                      .map(({ meta, yearly }) => ({ meta, val: yearly[activeYear] ?? 0 }))
-                      .sort((a, b) => b.val - a.val)
-                      .map(({ meta, val }) => {
-                        const barPct = Math.min(
-                          100,
-                          Math.max(4, (Math.abs(val) / Math.max(Math.abs(maxVal), 15)) * 100)
-                        );
-                        return (
-                          <div key={meta.code} className="space-y-1">
-                            <div className="flex justify-between text-xs">
-                              <span className="font-medium text-zinc-200">
-                                {meta.nameKa} ({meta.name})
-                              </span>
-                              <span
-                                className={`font-mono font-bold ${
-                                  val < 0 ? 'text-rose-400' : 'text-emerald-400'
-                                }`}
-                              >
-                                {val > 0 ? `+${val}%` : `${val}%`}
-                              </span>
-                            </div>
-                            <div className="h-3 w-full rounded-full bg-white/5 overflow-hidden">
-                              <motion.div
-                                initial={{ width: 0 }}
-                                animate={{ width: `${barPct}%` }}
-                                transition={{ duration: 0.4 }}
-                                className="h-full rounded-full"
-                                style={{ backgroundColor: val < 0 ? '#FB7185' : meta.color }}
-                              />
-                            </div>
+                    {currentSeries.map(({ meta, yearly }) => {
+                      const val = yearly[activeYear];
+                      const barPct =
+                        val !== undefined ? Math.min(Math.abs(val) * 6, 100) : 0;
+                      const isNeg = (val || 0) < 0;
+                      return (
+                        <div key={meta.code} className="space-y-1">
+                          <div className="flex justify-between text-xs">
+                            <span className="font-medium text-zinc-200">{meta.nameKa}</span>
+                            <span
+                              className={`font-mono font-bold ${
+                                val === undefined
+                                  ? 'text-zinc-500'
+                                  : isNeg
+                                  ? 'text-rose-400'
+                                  : 'text-emerald-400'
+                              }`}
+                            >
+                              {val !== undefined ? `${val > 0 ? '+' : ''}${val}%` : 'არ არის'}
+                            </span>
                           </div>
-                        );
-                      })}
+                          <div className="h-3 w-full rounded-full bg-white/[0.06] overflow-hidden">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${barPct}%` }}
+                              transition={{ duration: 0.35 }}
+                              className="h-full rounded-full"
+                              style={{
+                                backgroundColor: isNeg ? '#F43F5E' : meta.color,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </motion.div>
                 )}
 
@@ -767,38 +1011,51 @@ export default function MacroCharts() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="overflow-x-auto"
+                    className="overflow-x-auto max-h-[300px]"
                   >
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="border-b border-white/10 text-zinc-400">
-                          <th className="py-2 px-3">ქვეყანა</th>
-                          <th className="py-2 px-3 text-right">{activeYear} წ.</th>
-                          <th className="py-2 px-3 text-right">2009 კრიზისი</th>
-                          <th className="py-2 px-3 text-right">2020 COVID</th>
+                          <th className="py-2 pr-3 font-medium">ქვეყანა</th>
+                          <th className="py-2 px-2 font-mono">2000</th>
+                          <th className="py-2 px-2 font-mono">2008</th>
+                          <th className="py-2 px-2 font-mono">2020</th>
+                          <th className="py-2 px-2 font-mono">2022</th>
+                          <th className="py-2 pl-2 font-mono text-amber-400">{activeYear}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/5">
-                        {currentSeries.map(({ meta, yearly }) => (
-                          <tr key={meta.code} className="hover:bg-white/[0.03]">
-                            <td className="py-2.5 px-3 font-medium text-white flex items-center gap-2">
-                              <span
-                                className="h-2 w-2 rounded-full"
-                                style={{ backgroundColor: meta.color }}
-                              />
-                              {meta.nameKa} ({meta.code})
-                            </td>
-                            <td className="py-2.5 px-3 text-right font-mono font-bold text-amber-300">
-                              {yearly[activeYear] !== undefined ? `${yearly[activeYear]}%` : 'N/A'}
-                            </td>
-                            <td className="py-2.5 px-3 text-right font-mono text-zinc-300">
-                              {yearly[2009] !== undefined ? `${yearly[2009]}%` : 'N/A'}
-                            </td>
-                            <td className="py-2.5 px-3 text-right font-mono text-zinc-300">
-                              {yearly[2020] !== undefined ? `${yearly[2020]}%` : 'N/A'}
-                            </td>
-                          </tr>
-                        ))}
+                      <tbody className="divide-y divide-white/[0.06]">
+                        {currentSeries.map(({ meta, yearly }) => {
+                          const cells = [2000, 2008, 2020, 2022, activeYear];
+                          return (
+                            <tr key={meta.code} className="hover:bg-white/[0.02]">
+                              <td className="py-2.5 pr-3 font-medium text-white flex items-center gap-2">
+                                <span
+                                  className="h-2 w-2 rounded-full shrink-0"
+                                  style={{ backgroundColor: meta.color }}
+                                />
+                                <span>{meta.nameKa}</span>
+                              </td>
+                              {cells.map((yr, idx) => {
+                                const v = yearly[yr];
+                                return (
+                                  <td
+                                    key={`${yr}-${idx}`}
+                                    className={`py-2.5 px-2 font-mono ${
+                                      v === undefined
+                                        ? 'text-zinc-600'
+                                        : v < 0
+                                        ? 'text-rose-400'
+                                        : 'text-zinc-200'
+                                    }`}
+                                  >
+                                    {v !== undefined ? `${v}%` : '—'}
+                                  </td>
+                                );
+                              })}
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </motion.div>
@@ -806,15 +1063,32 @@ export default function MacroCharts() {
               </AnimatePresence>
             </div>
 
-            <div className="mt-4 flex items-center gap-3 rounded-xl border border-white/[0.07] bg-[#131722] px-4 py-3">
+            {/* Timeline Scrubber */}
+            <div className="mt-4 flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#131722]/70 px-3.5 py-2.5">
               <button
                 type="button"
                 onClick={togglePlay}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500 text-xs font-bold text-zinc-950 transition hover:bg-amber-400"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-zinc-950 transition hover:bg-amber-400 shrink-0"
               >
-                {isPlaying ? '❚❚' : '▶'}
+                {isPlaying ? (
+                  <>
+                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="6" y="4" width="4" height="16" />
+                      <rect x="14" y="4" width="4" height="16" />
+                    </svg>
+                    <span>პაუზა</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                    <span>გაშვება</span>
+                  </>
+                )}
               </button>
-              <span className="font-mono text-xs text-zinc-400">{YEARS[0]}</span>
+
+              <span className="font-mono text-[11px] text-zinc-500">1995</span>
               <input
                 type="range"
                 min={0}
@@ -824,78 +1098,145 @@ export default function MacroCharts() {
                   setIsPlaying(false);
                   setYearIndex(Number(e.target.value));
                 }}
-                className="w-full accent-amber-500 cursor-pointer"
+                className="w-full accent-amber-400 cursor-pointer"
               />
-              <span className="font-mono text-xs font-bold text-white">{activeYear}</span>
+              <span className="font-mono text-[11px] text-zinc-500">2024</span>
             </div>
           </div>
 
+          {/* Georgian Country Filter & Dropdown Drawer */}
           {showDrawer && (
-            <div className="lg:col-span-4 rounded-xl border border-white/10 bg-[#131722]/90 p-4 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-300">
-                    ADD / REMOVE COUNTRIES ({filteredCountries.length})
-                  </span>
+            <div className="lg:col-span-4 rounded-xl border border-white/[0.08] bg-[#131722]/90 p-3.5 flex flex-col max-h-[465px]">
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="text-xs font-semibold text-white">
+                  ქვეყნების არჩევა ({filteredCountries.length})
+                </span>
+                {selectedCodes.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => setSelectedCodes(['GEO', 'USA'])}
+                    onClick={() => setSelectedCodes(['GEO'])}
                     className="text-[11px] text-amber-400 hover:underline"
                   >
-                    Reset
+                    გასუფთავება
                   </button>
-                </div>
-
-                <input
-                  type="text"
-                  placeholder="ქვეყნის ძებნა (მაგ. Georgia, France...)"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-lg border border-white/10 bg-[#080B11] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-sky-400 focus:outline-none mb-3"
-                />
-
-                <div className="max-h-[295px] overflow-y-auto space-y-1.5 pr-1">
-                  {filteredCountries.map((country) => {
-                    const checked = selectedCodes.includes(country.code);
-                    const val = dataCache[indicator]?.[country.code]?.[activeYear];
-                    return (
-                      <button
-                        key={country.code}
-                        type="button"
-                        onClick={() => toggleCountry(country.code)}
-                        className={`w-full flex items-center justify-between rounded-lg border px-3 py-2 text-left text-xs transition ${
-                          checked
-                            ? 'border-white/20 bg-white/10 text-white'
-                            : 'border-white/5 bg-[#080B11]/60 text-zinc-400 hover:border-white/15'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 truncate pr-2">
-                          <span
-                            className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[10px]"
-                            style={{
-                              borderColor: country.color,
-                              backgroundColor: checked ? country.color : 'transparent',
-                              color: '#080B11',
-                            }}
-                          >
-                            {checked ? '✓' : ''}
-                          </span>
-                          <span className="truncate">{country.nameKa}</span>
-                        </div>
-                        <span className="font-mono text-[11px] text-zinc-300 shrink-0">
-                          {val !== undefined ? `${val}%` : '—'}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                )}
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-white/10 text-[10px] text-zinc-500">
-                წყარო: World Bank Open Data API (ყველა ქვეყანა)
+              {/* Georgian Region Dropdown Select */}
+              <div className="relative mb-2">
+                <select
+                  value={regionFilter}
+                  onChange={(e) => setRegionFilter(e.target.value as RegionKey)}
+                  className="w-full appearance-none rounded-lg border border-white/10 bg-[#080B11] px-3 py-2 pr-8 text-xs text-zinc-200 focus:border-sky-400 focus:outline-none cursor-pointer"
+                >
+                  {(Object.keys(REGION_LABELS) as RegionKey[]).map((key) => (
+                    <option key={key} value={key}>
+                      {REGION_LABELS[key]}
+                    </option>
+                  ))}
+                </select>
+                <svg
+                  className="pointer-events-none absolute right-2.5 top-2.5 h-3.5 w-3.5 text-zinc-400"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </div>
+
+              {/* Quick Country Presets in Georgian */}
+              <div className="flex flex-wrap gap-1.5 mb-2.5">
+                <button
+                  type="button"
+                  onClick={() => applyGroupPreset(['GEO', 'ARM', 'AZE', 'TUR'])}
+                  className="rounded-md border border-white/10 bg-[#080B11] px-2 py-1 text-[10px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300 transition"
+                >
+                  + რეგიონი
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyGroupPreset(['GEO', 'USA', 'DEU', 'GBR', 'JPN'])}
+                  className="rounded-md border border-white/10 bg-[#080B11] px-2 py-1 text-[10px] text-zinc-300 hover:border-sky-400/50 hover:text-sky-300 transition"
+                >
+                  + G7 ლიდერები
+                </button>
+                <button
+                  type="button"
+                  onClick={() => applyGroupPreset(['GEO', 'EST', 'LTU', 'LVA', 'POL'])}
+                  className="rounded-md border border-white/10 bg-[#080B11] px-2 py-1 text-[10px] text-zinc-300 hover:border-emerald-400/50 hover:text-emerald-300 transition"
+                >
+                  + აღმ. ევროპა
+                </button>
+              </div>
+
+              {/* Georgian Search Input */}
+              <div className="relative mb-2.5">
+                <svg
+                  className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-500"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="ძებნა (მაგ. საქართველო, გერმანია)..."
+                  className="w-full rounded-lg border border-white/10 bg-[#080B11] pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-sky-400 focus:outline-none"
+                />
+              </div>
+
+              {/* Scrollable Georgian Country Checklist */}
+              <div className="flex-1 overflow-y-auto space-y-1 pr-1">
+                {filteredCountries.map((c) => {
+                  const active = selectedCodes.includes(c.code);
+                  const currentVal = dataCache[indicator]?.[c.code]?.[activeYear];
+                  return (
+                    <label
+                      key={c.code}
+                      onClick={() => toggleCountry(c.code)}
+                      className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-xs cursor-pointer transition ${
+                        active
+                          ? 'bg-white/10 text-white font-medium'
+                          : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 truncate pr-2">
+                        <span
+                          className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[9px] ${
+                            active
+                              ? 'border-transparent text-zinc-950 font-bold'
+                              : 'border-white/25 bg-transparent'
+                          }`}
+                          style={{ backgroundColor: active ? c.color : 'transparent' }}
+                        >
+                          {active ? '✓' : ''}
+                        </span>
+                        <span className="truncate">{c.nameKa}</span>
+                      </div>
+                      <span className="font-mono text-[10px] text-zinc-400 shrink-0">
+                        {currentVal !== undefined ? `${currentVal}%` : c.code}
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
             </div>
           )}
+        </div>
+
+        {/* Source Footer */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+          <span>
+            მონაცემთა წყარო: World Bank Open Data API ({wbCode}) • Our World in Data
+          </span>
+          <span>1995–2024 წლების ოფიციალური სტატისტიკა</span>
         </div>
       </div>
     </motion.section>

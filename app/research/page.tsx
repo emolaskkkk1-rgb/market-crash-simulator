@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import BrandLogo from '@/components/BrandLogo';
 
 type FormState = {
   consent: boolean;
@@ -56,6 +57,27 @@ export default function ResearchPage() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Calculate live answered questions count (out of 15)
+  const answeredCount = useMemo(() => {
+    let count = 0;
+    if (data.q1_investing) count++;
+    if (data.q2_experience) count++;
+    if (data.q3_assets.length > 0) count++;
+    if (data.q4_age) count++;
+    if (data.q5_last_thought.trim()) count++;
+    if (data.q6_risk_open.trim()) count++;
+    if (data.q7_frequency) count++;
+    if (data.q8_tools.length > 0) count++;
+    if (data.q9_gaps.trim()) count++;
+    if (data.q10_reaction_30) count++;
+    if (data.q11_confidence) count++;
+    if (data.q12_helpful.length > 0) count++;
+    if (data.q13_crises.length > 0) count++;
+    if (data.q14_usage) count++;
+    if (data.q15_comment.trim()) count++;
+    return count;
+  }, [data]);
+
   const toggleArrayItem = (
     field: 'q3_assets' | 'q8_tools' | 'q12_helpful' | 'q13_crises',
     value: string
@@ -102,7 +124,7 @@ export default function ResearchPage() {
   return (
     <div className="min-h-screen bg-[#07090E] text-zinc-100 selection:bg-amber-500/30 selection:text-amber-200">
       <div
-        className="pointer-events-none fixed inset-0 opacity-[0.04]"
+        className="pointer-events-none fixed inset-0 opacity-[0.035]"
         style={{
           backgroundImage:
             'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
@@ -111,68 +133,73 @@ export default function ResearchPage() {
       />
       <div className="pointer-events-none fixed top-0 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[140px]" />
 
-      <header className="relative z-10 border-b border-white/[0.07] bg-[#07090E]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 font-mono text-sm font-bold text-amber-400">
-              MCS
-            </div>
-            <div>
-              <div className="text-sm font-semibold tracking-tight text-white">
-                Market Crash Simulator
-              </div>
-              <div className="text-[11px] text-zinc-500">User Discovery & Validation</div>
-            </div>
+      {/* Synchronized Top Header with BrandLogo */}
+      <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#07090E]/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 sm:px-6 py-3.5">
+          <Link href="/" className="transition hover:opacity-90">
+            <BrandLogo size={36} />
           </Link>
 
-          <Link
-            href="/"
-            className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20"
-          >
-            ← AI სიმულატორზე დაბრუნება
-          </Link>
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-2 rounded-lg border border-white/10 bg-[#0D1017] px-3 py-1.5 font-mono text-[11px] text-zinc-400">
+              <span>პროგრესი:</span>
+              <span className="font-bold text-amber-400">{answeredCount}/15</span>
+            </div>
+
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+            >
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              <span>AI სიმულატორი</span>
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-4xl px-6 pt-12 pb-24">
+      <main className="relative z-10 mx-auto max-w-4xl px-4 sm:px-6 pt-10 pb-24">
+        {/* Compact Visual Hero (Less text, clear metrics) */}
         <section className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 font-mono text-xs text-amber-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 font-mono text-[11px] text-amber-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
             USER DISCOVERY & VALIDATION
           </div>
 
-          <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.15]">
+          <h1 className="mx-auto mt-4 max-w-3xl text-2xl font-extrabold tracking-tight text-white sm:text-4xl sm:leading-[1.18]">
             როგორ მოქმედებს ბაზრის ვარდნა{' '}
             <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">
               ინვესტორის გადაწყვეტილებაზე?
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-400">
-            ვქმნით AI სიმულატორს, რომელიც Federal Reserve (FRED)-ისა და World Bank-ის ისტორიულ
-            მონაცემებზე დაყრდნობით აჩვენებს, როგორ გაუძლებდა შენი პორტფელი რეალურ ფინანსურ
-            კრიზისებს. შეავსე 3-წუთიანი კითხვარი და დაგვეხმარე პროდუქტის გაუმჯობესებაში.
-          </p>
-
-          <div className="mx-auto mt-10 grid max-w-2xl grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.02] py-4 backdrop-blur-md">
-            <div className="px-4">
-              <div className="font-mono text-xs text-zinc-500">მონაცემთა ბაზა</div>
-              <div className="mt-1 font-mono text-sm font-semibold text-zinc-200">FRED + World Bank</div>
+          {/* 3 Visual KPI Cards instead of long paragraph */}
+          <div className="mx-auto mt-7 grid max-w-2xl grid-cols-3 gap-3">
+            <div className="rounded-2xl border border-white/10 bg-[#0D1017]/90 p-3.5 backdrop-blur-md">
+              <div className="font-mono text-[11px] text-zinc-500">მონაცემთა ბაზა</div>
+              <div className="mt-1 font-mono text-xs sm:text-sm font-bold text-sky-400">
+                FRED + World Bank
+              </div>
             </div>
-            <div className="px-4">
-              <div className="font-mono text-xs text-zinc-500">მთავარი მეტრიკა</div>
-              <div className="mt-1 font-mono text-sm font-semibold text-rose-400">Max Drawdown</div>
+            <div className="rounded-2xl border border-white/10 bg-[#0D1017]/90 p-3.5 backdrop-blur-md">
+              <div className="font-mono text-[11px] text-zinc-500">მთავარი მეტრიკა</div>
+              <div className="mt-1 font-mono text-xs sm:text-sm font-bold text-rose-400">
+                Max Drawdown
+              </div>
             </div>
-            <div className="px-4">
-              <div className="font-mono text-xs text-zinc-500">შევსების დრო</div>
-              <div className="mt-1 font-mono text-sm font-semibold text-amber-400">~3 წუთი</div>
+            <div className="rounded-2xl border border-white/10 bg-[#0D1017]/90 p-3.5 backdrop-blur-md">
+              <div className="font-mono text-[11px] text-zinc-500">შევსების დრო</div>
+              <div className="mt-1 font-mono text-xs sm:text-sm font-bold text-amber-400">
+                ~3 წუთი (15 კითხვა)
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="mt-14">
+        <section className="mt-10">
           <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0D111A] shadow-2xl">
-            <div className="border-b border-white/10 bg-white/[0.015] px-6 py-6 sm:px-10">
+            <div className="border-b border-white/10 bg-white/[0.015] px-6 py-5 sm:px-10">
               <div className="grid grid-cols-4 gap-2">
                 {STEPS.map((s) => {
                   const active = step === s.id;
