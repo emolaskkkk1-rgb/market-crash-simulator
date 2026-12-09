@@ -74,7 +74,7 @@ export default function HomePage() {
               <span className="text-zinc-400">ცოცხალი კურსი</span>
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0D1017] px-4 py-2 text-xs">
-              <span className="font-mono font-bold text-emerald-400">✨ AI</span>
+              <span className="font-mono font-bold text-emerald-400"><span className="inline-flex items-center gap-1"><svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>AI</span></span>
               <span className="text-zinc-400">Auto-Rebalance</span>
             </div>
           </div>

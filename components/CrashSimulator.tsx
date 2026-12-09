@@ -154,13 +154,13 @@ export default function CrashSimulator() {
 
           <div className="flex flex-wrap gap-2">
             <span className="rounded-lg border border-white/10 bg-[#131722] px-3 py-1.5 text-[11px] text-amber-300">
-              📉 Max Drawdown
+              <span className="inline-flex items-center gap-1.5"><svg className="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>Max Drawdown</span>
             </span>
             <span className="rounded-lg border border-white/10 bg-[#131722] px-3 py-1.5 text-[11px] text-sky-300">
               💱 USD/GEL კურსი
             </span>
             <span className="rounded-lg border border-white/10 bg-[#131722] px-3 py-1.5 text-[11px] text-emerald-300">
-              ✨ AI Rebalance
+              <span className="inline-flex items-center gap-1.5"><svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>AI Rebalance</span>
             </span>
           </div>
         </div>
@@ -309,7 +309,7 @@ export default function CrashSimulator() {
                 disabled={loading}
                 className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs sm:text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
               >
-                ✨ AI Auto-Rebalance (რისკის შემცირება)
+                <span className="inline-flex items-center gap-1.5"><svg className="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>AI Auto-Rebalance (რისკის შემცირება)</span>
               </button>
             )}
 
