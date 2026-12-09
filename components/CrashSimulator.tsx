@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import RecoveryTrajectory from './RecoveryTrajectory';
 
 interface SimulationResult {
   scenarioName: string;
@@ -139,40 +140,28 @@ export default function CrashSimulator() {
     result && previousBottomCapital !== null ? result.finalCapital - previousBottomCapital : null;
 
   return (
-    <section className="mx-auto mt-10 mb-14 max-w-5xl px-4">
+    <section className="mx-auto mt-6 mb-14 max-w-5xl px-4">
       <div className="rounded-2xl border border-amber-500/20 bg-[#0D1017]/90 p-6 sm:p-8 shadow-2xl backdrop-blur">
-        <div className="mb-7">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
-            AI STRESS-TEST & RISK AGENT • FRED + WORLD BANK API
-          </span>
-          <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white">
-            პორტფელის კრიზისების სიმულატორი
-          </h2>
-          <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-zinc-300">
-            გამოსცადე შენი დანაზოგი ან საინვესტიციო პორტფელი ბოლო 25 წლის ყველაზე მძიმე ფინანსურ კრიზისებში — რეალური თანხის დაკარგვის გარეშე. აირჩიე ვალუტა (USD ან GEL), გამოიყენე მზა შაბლონები ან გაანაწილე აქტივები თავად.
-          </p>
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-400">
+              AI STRESS-TEST & RISK AGENT • FRED + WORLD BANK
+            </span>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
+              პორტფელის კრიზისების სიმულატორი
+            </h2>
+          </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
-              <div className="text-xs font-semibold text-amber-400">1. რას დაგითვლის</div>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                მაქსიმალურ ვარდნას (Max Drawdown), პანიკური გაყიდვის vs. მოთმინების სხვაობასა და სავალუტო ეფექტს (USD/GEL).
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
-              <div className="text-xs font-semibold text-sky-400">2. რას ეყრდნობა</div>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                FRED-ის ისტორიულ ბაზრის მონაცემებსა და World Bank-ის რეალურ მშპ-ს, ინფლაციისა და გაცვლითი კურსის სტატისტიკას.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-white/5 bg-[#131722]/70 p-3.5">
-              <div className="text-xs font-semibold text-emerald-400">3. რისთვის გამოიყენებ</div>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
-                რისკების წინასწარ შესაფასებლად, AI Auto-Rebalance-ით პორტფელის დასაცავად და ემოციური ნაბიჯების ასარიდებლად.
-              </p>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-lg border border-white/10 bg-[#131722] px-3 py-1.5 text-[11px] text-amber-300">
+              📉 Max Drawdown
+            </span>
+            <span className="rounded-lg border border-white/10 bg-[#131722] px-3 py-1.5 text-[11px] text-sky-300">
+              💱 USD/GEL კურსი
+            </span>
+            <span className="rounded-lg border border-white/10 bg-[#131722] px-3 py-1.5 text-[11px] text-emerald-300">
+              ✨ AI Rebalance
+            </span>
           </div>
         </div>
 
@@ -399,7 +388,7 @@ export default function CrashSimulator() {
                   {result.symbol}{result.finalCapital.toLocaleString()}
                 </div>
                 <p className="mt-1 text-xs text-zinc-400">
-                  კრიზისის პიკზე გაყიდვით ზარალი ({result.symbol}{Math.abs(result.pnl).toLocaleString()}) სამუდამოდ ფიქსირდება და კარგავ ბაზრის აღდგენის ეტაპს.
+                  ფსკერზე გაყიდვით ზარალი ({result.symbol}{Math.abs(result.pnl).toLocaleString()}) სამუდამოდ ფიქსირდება.
                 </p>
               </div>
 
@@ -414,10 +403,18 @@ export default function CrashSimulator() {
                   {result.symbol}{holdCapital.toLocaleString()}
                 </div>
                 <p className="mt-1 text-xs text-zinc-400">
-                  პოზიციის შენარჩუნებით პორტფელი სრულად აღდგება და 5 წელიწადში +{result.symbol}{(holdCapital - result.finalCapital).toLocaleString()}-ით მეტ კაპიტალს ქმნის, ვიდრე Panic Sell.
+                  პოზიციის შენარჩუნებით 5 წელში +{result.symbol}{(holdCapital - result.finalCapital).toLocaleString()}-ით მეტი კაპიტალი იქმნება.
                 </p>
               </div>
             </div>
+
+            {/* Interactive Recovery Trajectory & Timeline Scrubber */}
+            <RecoveryTrajectory
+              initialAmount={capital}
+              drawdownPct={result.portfolioReturnPct}
+              recoveryMonths={RECOVERY_MONTHS[scenario] || 36}
+              currencySymbol={result.symbol}
+            />
 
             {result.macroData && (
               <div className="rounded-xl border border-sky-500/20 bg-sky-950/10 p-4">

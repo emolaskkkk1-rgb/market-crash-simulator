@@ -1,67 +1,104 @@
 import React from 'react';
 import Link from 'next/link';
+import BrandLogo from '@/components/BrandLogo';
 import CrashSimulator from '@/components/CrashSimulator';
 import MacroCharts from '@/components/MacroCharts';
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#07090E] text-zinc-100 selection:bg-amber-500/30 selection:text-amber-200 flex flex-col">
+    <div className="min-h-screen bg-[#07090E] text-zinc-100 selection:bg-amber-500/30">
+      {/* Subtle FinTech Grid Background */}
       <div
-        className="pointer-events-none fixed inset-0 opacity-[0.04]"
+        className="pointer-events-none fixed inset-0 z-0 opacity-[0.035]"
         style={{
           backgroundImage:
             'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
           backgroundSize: '48px 48px',
         }}
       />
-      <div className="pointer-events-none fixed top-0 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-amber-500/10 blur-[140px]" />
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(245,158,11,0.12),transparent_70%)]" />
 
-      <header className="relative z-10 border-b border-white/[0.07] bg-[#07090E]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10 font-mono text-sm font-bold text-amber-400 transition duration-200 group-hover:scale-105 group-hover:border-amber-400">
-              MCS
-            </div>
-            <div>
-              <div className="text-sm font-semibold tracking-tight text-white">
-                Market Crash Simulator
-              </div>
-              <div className="text-[11px] text-zinc-500">
-                AI Portfolio Stress-Testing Lab
-              </div>
-            </div>
+      {/* Top Navigation with Brand Logo */}
+      <header className="relative z-10 border-b border-white/[0.07] bg-[#07090E]/80 backdrop-blur-md sticky top-0">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5">
+          <Link href="/" className="transition hover:opacity-90">
+            <BrandLogo size={36} />
           </Link>
 
-          <Link
-            href="/research"
-            className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-medium text-amber-300 transition duration-200 hover:bg-amber-500/20"
-          >
-            კვლევა (15 კითხვა) →
-          </Link>
+          <nav className="flex items-center gap-2 sm:gap-3">
+            <a
+              href="#simulator"
+              className="hidden sm:inline-flex rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-white transition"
+            >
+              სიმულატორი
+            </a>
+            <a
+              href="#macro"
+              className="hidden sm:inline-flex rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-white transition"
+            >
+              მაკრო რუკა
+            </a>
+            <Link
+              href="/research"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20"
+            >
+              <span>📊 კვლევა (15)</span>
+            </Link>
+          </nav>
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 pb-12">
-        <CrashSimulator />
-        <MacroCharts />
+      {/* Compact Visual Hero Section (Minimal Text, High Visual Impact) */}
+      <main className="relative z-10 pt-10 sm:pt-14">
+        <section className="mx-auto max-w-5xl px-4 text-center mb-10">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-[11px] font-medium text-zinc-300 mb-4">
+            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>FRED • WORLD BANK • GEMINI AI</span>
+          </div>
+
+          <h1 className="mx-auto max-w-3xl text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.15]">
+            გამოსცადე პორტფელი{' '}
+            <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400 bg-clip-text text-transparent">
+              ისტორიულ კრიზისებში
+            </span>
+          </h1>
+
+          {/* 3 Visual KPI Pills instead of long paragraph */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0D1017] px-4 py-2 text-xs">
+              <span className="font-mono font-bold text-rose-400">-56.8%</span>
+              <span className="text-zinc-400">2008 შოკი</span>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0D1017] px-4 py-2 text-xs">
+              <span className="font-mono font-bold text-sky-400">USD / GEL</span>
+              <span className="text-zinc-400">ცოცხალი კურსი</span>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0D1017] px-4 py-2 text-xs">
+              <span className="font-mono font-bold text-emerald-400">✨ AI</span>
+              <span className="text-zinc-400">Auto-Rebalance</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Stress-Test Simulator */}
+        <div id="simulator">
+          <CrashSimulator />
+        </div>
+
+        {/* Interactive Global Macro Explorer */}
+        <div id="macro">
+          <MacroCharts />
+        </div>
       </main>
 
-      <footer className="relative z-10 border-t border-white/[0.07] bg-[#07090E]/90 py-8 text-xs text-zinc-500">
-        <div className="mx-auto max-w-5xl px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <div className="font-semibold text-zinc-300">
-              Market Crash Simulator
-            </div>
-            <p className="mt-1 max-w-xl text-[11px] leading-relaxed text-zinc-500">
-              მონაცემთა წყაროები: Federal Reserve (FRED), World Bank Open Data და Our World in Data. სიმულაცია ატარებს საგანმანათლებლო ხასიათს და არ წარმოადგენს საინვესტიციო რჩევას.
-            </p>
-          </div>
-          <div className="flex gap-4 shrink-0">
-            <Link href="/" className="hover:text-amber-400 transition">
-              სიმულატორი
-            </Link>
-            <Link href="/research" className="hover:text-amber-400 transition">
-              კვლევა
+      {/* Clean Compact Footer */}
+      <footer className="relative z-10 border-t border-white/[0.07] bg-[#07090E] py-8">
+        <div className="mx-auto flex max-w-5xl flex-col sm:flex-row items-center justify-between gap-4 px-4 text-xs text-zinc-500">
+          <BrandLogo size={28} />
+          <div className="flex flex-wrap items-center gap-4">
+            <span>წყაროები: FRED • World Bank Open Data • OWID</span>
+            <Link href="/research" className="text-amber-400 hover:underline">
+              მომხმარებელთა კვლევა →
             </Link>
           </div>
         </div>
