@@ -273,7 +273,55 @@ function buildSmoothPath(points: { x: number; y: number }[]) {
   }, '');
 }
 
+
+const KA_OVERRIDES: Record<string, string> = {
+  GEO: "საქართველო", USA: "აშშ", GBR: "დიდი ბრიტანეთი", DEU: "გერმანია", FRA: "საფრანგეთი",
+  ITA: "იტალია", ESP: "ესპანეთი", JPN: "იაპონია", CHN: "ჩინეთი", IND: "ინდოეთი",
+  TUR: "თურქეთი", ARM: "სომხეთი", AZE: "აზერბაიჯანი", RUS: "რუსეთი", UKR: "უკრაინა",
+  POL: "პოლონეთი", EST: "ესტონეთი", LVA: "ლატვია", LTU: "ლიეტუვა", CAN: "კანადა",
+  AUS: "ავსტრალია", BRA: "ბრაზილია", ARG: "არგენტინა", MEX: "მექსიკა", KOR: "სამხრეთ კორეა",
+  SAU: "საუდის არაბეთი", ARE: "არაბთა გაერთიანებული საამიროები", ISR: "ისრაელი", EGY: "ეგვიპტე",
+  ZAF: "სამხრეთ აფრიკა", NGA: "ნიგერია", CHE: "შვეიცარია", SWE: "შვედეთი", NOR: "ნორვეგია",
+  FIN: "ფინეთი", DNK: "დანია", NLD: "ნიდერლანდები", BEL: "ბელგია", AUT: "ავსტრია",
+  GRC: "საბერძნეთი", PRT: "პორტუგალია", IRL: "ირლანდია", NZL: "ახალი ზელანდია", SGP: "სინგაპური",
+  MYS: "მალაიზია", THA: "ტაილანდი", VNM: "ვიეტნამი", IDN: "ინდონეზია", PHL: "ფილიპინები",
+  KAZ: "ყაზახეთი", UZB: "უზბეკეთი", BLR: "ბელარუსი", MDA: "მოლდოვა", ROU: "რუმინეთი",
+  BGR: "ბულგარეთი", HUN: "უნგრეთი", CZE: "ჩეხეთი", SVK: "სლოვაკეთი", HRV: "ხორვატია",
+  SRB: "სერბეთი", ISL: "ისლანდია", LUX: "ლუქსემბურგი", QAT: "კატარი", KWT: "ქუვეითი",
+  CHL: "ჩილე", COL: "კოლუმბია", PER: "პერუ", PAK: "პაკისტანი", BGD: "ბანგლადეში"
+};
+const kaDisplay = typeof Intl !== "undefined" && Intl.DisplayNames ? new Intl.DisplayNames(["ka"], { type: "region" }) : null;
+const ISO3_TO_2: Record<string, string> = {
+  GEO:"GE",USA:"US",GBR:"GB",DEU:"DE",FRA:"FR",ITA:"IT",ESP:"ES",JPN:"JP",CHN:"CN",IND:"IN",
+  TUR:"TR",ARM:"AM",AZE:"AZ",RUS:"RU",UKR:"UA",POL:"PL",EST:"EE",LVA:"LV",LTU:"LT",CAN:"CA",
+  AUS:"AU",BRA:"BR",ARG:"AR",MEX:"MX",KOR:"KR",SAU:"SA",ARE:"AE",ISR:"IL",EGY:"EG",ZAF:"ZA",
+  NGA:"NG",CHE:"CH",SWE:"SE",NOR:"NO",FIN:"FI",DNK:"DK",NLD:"NL",BEL:"BE",AUT:"AT",GRC:"GR",
+  PRT:"PT",IRL:"IE",NZL:"NZ",SGP:"SG",MYS:"MY",THA:"TH",VNM:"VN",IDN:"ID",PHL:"PH",KAZ:"KZ",
+  UZB:"UZ",BLR:"BY",MDA:"MD",ROU:"RO",BGR:"BG",HUN:"HU",CZE:"CZ",SVK:"SK",HRV:"HR",SRB:"RS",
+  ISL:"IS",LUX:"LU",QAT:"QA",KWT:"KW",CHL:"CL",COL:"CO",PER:"PE",PAK:"PK",BGD:"BD"
+};
+function toGeorgianCountry(code: string, fallback: string): string {
+  if (KA_OVERRIDES[code]) return KA_OVERRIDES[code];
+  const iso2 = ISO3_TO_2[code];
+  if (iso2 && kaDisplay) {
+    try { const n = kaDisplay.of(iso2); if (n && n !== iso2) return n; } catch {}
+  }
+  return fallback;
+}
+
 export default function MacroCharts() {
+  const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
+  const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setCountryDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
   const [indicator, setIndicator] = useState<'gdp' | 'inflation'>('gdp');
   const [viewMode, setViewMode] = useState<'map' | 'line' | 'bar' | 'table'>('map');
   const [selectedCodes, setSelectedCodes] = useState<string[]>(['GEO', 'USA']);
@@ -729,7 +777,7 @@ export default function MacroCharts() {
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: meta.color }}
                       />
-                      <span className="text-zinc-300">{meta.nameKa}:</span>
+                      <span className="text-zinc-300">{toGeorgianCountry(meta.code, meta.nameKa)}:</span>
                       <span className="font-mono font-bold text-white">
                         {val !== undefined ? `${val > 0 ? '+' : ''}${val}%` : 'არ არის'}
                       </span>
@@ -780,7 +828,7 @@ export default function MacroCharts() {
                                 const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
                                 if (!rect) return;
                                 setHoveredMapCountry({
-                                  nameKa: displayNameKa,
+                                  nameKa: toGeorgianCountry(iso3 || "", displayNameKa),
                                   regionKa: displayRegionKa,
                                   code: iso3,
                                   val,
@@ -975,7 +1023,7 @@ export default function MacroCharts() {
                       return (
                         <div key={meta.code} className="space-y-1">
                           <div className="flex justify-between text-xs">
-                            <span className="font-medium text-zinc-200">{meta.nameKa}</span>
+                            <span className="font-medium text-zinc-200">{toGeorgianCountry(meta.code, meta.nameKa)}</span>
                             <span
                               className={`font-mono font-bold ${
                                 val === undefined
@@ -1034,7 +1082,7 @@ export default function MacroCharts() {
                                   className="h-2 w-2 rounded-full shrink-0"
                                   style={{ backgroundColor: meta.color }}
                                 />
-                                <span>{meta.nameKa}</span>
+                                <span>{toGeorgianCountry(meta.code, meta.nameKa)}</span>
                               </td>
                               {cells.map((yr, idx) => {
                                 const v = yearly[yr];
@@ -1104,39 +1152,47 @@ export default function MacroCharts() {
             </div>
           </div>
 
-          {/* Georgian Country Filter & Dropdown Drawer */}
-          {showDrawer && (
-            <div className="lg:col-span-4 rounded-xl border border-white/[0.08] bg-[#131722]/90 p-3.5 flex flex-col max-h-[465px]">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-semibold text-white">
-                  ქვეყნების არჩევა ({filteredCountries.length})
-                </span>
-                {selectedCodes.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCodes(['GEO'])}
-                    className="text-[11px] text-amber-400 hover:underline"
+          {/* Compact Collapsible Country Filter Popover */}
+          <div ref={dropdownRef} className="relative mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0B0F17]/90 px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-medium text-zinc-400">შერჩეული ქვეყნები:</span>
+              {selectedCodes.map((code) => {
+                const meta = filteredCountries.find((item) => item.code === code);
+                const label = meta ? toGeorgianCountry(code, meta.nameKa) : toGeorgianCountry(code, code);
+                return (
+                  <span
+                    key={code}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-zinc-200"
                   >
-                    გასუფთავება
-                  </button>
-                )}
-              </div>
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: meta?.color || "#38bdf8" }} />
+                    {label}
+                    {selectedCodes.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleCountry(code)}
+                        className="ml-0.5 text-zinc-400 hover:text-rose-400"
+                        aria-label="წაშლა"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </span>
+                );
+              })}
+            </div>
 
-              {/* Georgian Region Dropdown Select */}
-              <div className="relative mb-2">
-                <select
-                  value={regionFilter}
-                  onChange={(e) => setRegionFilter(e.target.value as RegionKey)}
-                  className="w-full appearance-none rounded-lg border border-white/10 bg-[#080B11] px-3 py-2 pr-8 text-xs text-zinc-200 focus:border-sky-400 focus:outline-none cursor-pointer"
-                >
-                  {(Object.keys(REGION_LABELS) as RegionKey[]).map((key) => (
-                    <option key={key} value={key}>
-                      {REGION_LABELS[key]}
-                    </option>
-                  ))}
-                </select>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setCountryDropdownOpen((prev: boolean) => !prev)}
+                className="inline-flex items-center gap-2 rounded-lg border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/20 transition cursor-pointer"
+              >
+                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                </svg>
+                <span>ქვეყნების ფილტრი ({selectedCodes.length})</span>
                 <svg
-                  className="pointer-events-none absolute right-2.5 top-2.5 h-3.5 w-3.5 text-zinc-400"
+                  className={`h-3.5 w-3.5 transition-transform ${countryDropdownOpen ? "rotate-180" : ""}`}
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -1144,91 +1200,129 @@ export default function MacroCharts() {
                 >
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
-              </div>
+              </button>
 
-              {/* Quick Country Presets in Georgian */}
-              <div className="flex flex-wrap gap-1.5 mb-2.5">
-                <button
-                  type="button"
-                  onClick={() => applyGroupPreset(['GEO', 'ARM', 'AZE', 'TUR'])}
-                  className="rounded-md border border-white/10 bg-[#080B11] px-2 py-1 text-[10px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300 transition"
-                >
-                  + რეგიონი
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyGroupPreset(['GEO', 'USA', 'DEU', 'GBR', 'JPN'])}
-                  className="rounded-md border border-white/10 bg-[#080B11] px-2 py-1 text-[10px] text-zinc-300 hover:border-sky-400/50 hover:text-sky-300 transition"
-                >
-                  + G7 ლიდერები
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyGroupPreset(['GEO', 'EST', 'LTU', 'LVA', 'POL'])}
-                  className="rounded-md border border-white/10 bg-[#080B11] px-2 py-1 text-[10px] text-zinc-300 hover:border-emerald-400/50 hover:text-emerald-300 transition"
-                >
-                  + აღმ. ევროპა
-                </button>
-              </div>
+              {countryDropdownOpen && (
+                <div className="absolute right-0 bottom-full mb-2 z-50 w-80 sm:w-96 rounded-xl border border-white/15 bg-[#0A0E17] p-3.5 shadow-2xl shadow-black/80">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-semibold text-white">აირჩიეთ ქვეყნები შესადარებლად</span>
+                    {selectedCodes.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCodes(["GEO"])}
+                        className="text-[11px] text-amber-400 hover:underline"
+                      >
+                        გასუფთავება
+                      </button>
+                    )}
+                  </div>
 
-              {/* Georgian Search Input */}
-              <div className="relative mb-2.5">
-                <svg
-                  className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-500"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ძებნა (მაგ. საქართველო, გერმანია)..."
-                  className="w-full rounded-lg border border-white/10 bg-[#080B11] pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-sky-400 focus:outline-none"
-                />
-              </div>
-
-              {/* Scrollable Georgian Country Checklist */}
-              <div className="flex-1 overflow-y-auto space-y-1 pr-1">
-                {filteredCountries.map((c) => {
-                  const active = selectedCodes.includes(c.code);
-                  const currentVal = dataCache[indicator]?.[c.code]?.[activeYear];
-                  return (
-                    <label
-                      key={c.code}
-                      onClick={() => toggleCountry(c.code)}
-                      className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-xs cursor-pointer transition ${
-                        active
-                          ? 'bg-white/10 text-white font-medium'
-                          : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
-                      }`}
+                  <div className="relative mb-2">
+                    <select
+                      value={regionFilter}
+                      onChange={(e) => setRegionFilter(e.target.value as RegionKey)}
+                      className="w-full appearance-none rounded-lg border border-white/10 bg-[#060910] px-3 py-1.5 pr-8 text-xs text-zinc-200 focus:border-sky-400 focus:outline-none cursor-pointer"
                     >
-                      <div className="flex items-center gap-2 truncate pr-2">
-                        <span
-                          className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[9px] ${
+                      {(Object.keys(REGION_LABELS) as RegionKey[]).map((key) => (
+                        <option key={key} value={key}>
+                          {REGION_LABELS[key]}
+                        </option>
+                      ))}
+                    </select>
+                    <svg
+                      className="pointer-events-none absolute right-2.5 top-2 h-3.5 w-3.5 text-zinc-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 mb-2.5">
+                    <button
+                      type="button"
+                      onClick={() => applyGroupPreset(["GEO", "ARM", "AZE", "TUR"])}
+                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300 transition"
+                    >
+                      + კავკასია და რეგიონი
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyGroupPreset(["GEO", "USA", "DEU", "GBR", "JPN"])}
+                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-sky-400/50 hover:text-sky-300 transition"
+                    >
+                      + G7 ლიდერები
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyGroupPreset(["GEO", "EST", "LTU", "LVA", "POL"])}
+                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-emerald-400/50 hover:text-emerald-300 transition"
+                    >
+                      + აღმ. ევროპა
+                    </button>
+                  </div>
+
+                  <div className="relative mb-2">
+                    <svg
+                      className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="ძებნა ქართულად (მაგ. საქართველო)..."
+                      className="w-full rounded-lg border border-white/10 bg-[#060910] pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-sky-400 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="max-h-56 overflow-y-auto space-y-1 pr-1">
+                    {filteredCountries.map((c) => {
+                      const active = selectedCodes.includes(c.code);
+                      const currentVal = dataCache[indicator]?.[c.code]?.[activeYear];
+                      const labelKa = toGeorgianCountry(c.code, c.nameKa);
+                      return (
+                        <label
+                          key={c.code}
+                          onClick={() => toggleCountry(c.code)}
+                          className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs cursor-pointer transition ${
                             active
-                              ? 'border-transparent text-zinc-950 font-bold'
-                              : 'border-white/25 bg-transparent'
+                              ? "bg-white/10 text-white font-medium"
+                              : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
                           }`}
-                          style={{ backgroundColor: active ? c.color : 'transparent' }}
                         >
-                          {active ? '✓' : ''}
-                        </span>
-                        <span className="truncate">{c.nameKa}</span>
-                      </div>
-                      <span className="font-mono text-[10px] text-zinc-400 shrink-0">
-                        {currentVal !== undefined ? `${currentVal}%` : c.code}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
+                          <div className="flex items-center gap-2 truncate pr-2">
+                            <span
+                              className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[9px] ${
+                                active
+                                  ? "border-transparent text-zinc-950 font-bold"
+                                  : "border-white/25 bg-transparent"
+                              }`}
+                              style={{ backgroundColor: active ? c.color : "transparent" }}
+                            >
+                              {active ? "✓" : ""}
+                            </span>
+                            <span className="truncate">{labelKa}</span>
+                          </div>
+                          <span className="font-mono text-[10px] text-zinc-400 shrink-0">
+                            {currentVal !== undefined ? `${currentVal}%` : ""}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
 
         {/* Source Footer */}
