@@ -323,6 +323,7 @@ const KA_CUSTOM_NAMES: Record<string, string> = {
 
 export default function MacroCharts() {
   const crashlabFilter = useCountrySelection({ maxSelected: MAX_SELECTED_COUNTRIES });
+  const [externalFilterOpen, setExternalFilterOpen] = React.useState(false);
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
 
