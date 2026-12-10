@@ -5,7 +5,8 @@ import { RegionKey } from "./countries.ka";
 import { CountryList, CountryValuesMap } from "./CountryList";
 import { QuickGroups } from "./QuickGroups";
 
-const FOCUSABLE_SELECTOR = "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"]):not([disabled])";
+const FOCUSABLE_SELECTOR =
+  "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"]):not([disabled])";
 
 export function CountryFilter({
   selectedCodes,
@@ -63,7 +64,9 @@ export function CountryFilter({
         return;
       }
       if (e.key === "Tab" && panelRef.current) {
-        const focusables = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((el) => el.offsetParent !== null);
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null);
         if (focusables.length === 0) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -78,7 +81,10 @@ export function CountryFilter({
     };
 
     const handleOutsideClick = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
         onDismissUndo();
       }
@@ -113,23 +119,30 @@ export function CountryFilter({
           aria-label="ქვეყნების ფილტრი"
           className="fixed inset-x-0 bottom-0 z-50 flex max-h-[70vh] w-full flex-col overflow-hidden rounded-t-[16px] border border-white/15 bg-[#0A0F1D] shadow-2xl transition-all duration-150 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px] sm:rounded-[16px]"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0D1220] px-4 py-3">
             <div className="min-w-0">
-              <div className="truncate text-[13px] font-semibold text-[#F8FAFC]">აირჩიეთ ქვეყნები შესადარებლად</div>
-              <div className="text-[11px] font-medium tabular-nums text-[#94A3B8]">{selectedCodes.length} / {maxSelected}</div>
+              <div className="truncate text-[13px] font-semibold text-[#F8FAFC]">
+                აირჩიეთ ქვეყნები შესადარებლად
+              </div>
+              <div className="text-[11px] font-medium tabular-nums text-[#94A3B8]">
+                {selectedCodes.length} / {maxSelected}
+              </div>
             </div>
             <button
               type="button"
               onClick={onClearAll}
               disabled={selectedCodes.length === 0}
-              className="shrink-0 rounded-[10px] border border-white/10 bg-[#0D1220] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] transition-colors duration-150 hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B729]"
+              className="shrink-0 rounded-[10px] border border-white/10 bg-[#070A12] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] transition-colors duration-150 hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B729]"
             >
               გასუფთავება
             </button>
           </div>
 
           {canUndoClear && (
-            <div role="status" className="flex items-center justify-between gap-2 border-b border-[#F5B729]/30 bg-[#F5B729]/10 px-4 py-2 text-[11px] text-[#FDE68A]">
+            <div
+              role="status"
+              className="flex items-center justify-between gap-2 border-b border-[#F5B729]/30 bg-[#F5B729]/10 px-4 py-2 text-[11px] text-[#FDE68A]"
+            >
               <span>შერჩეული ქვეყნები გასუფთავდა</span>
               <button
                 type="button"
@@ -142,25 +155,38 @@ export function CountryFilter({
           )}
 
           {limitWarning && (
-            <div role="alert" className="border-b border-amber-400/30 bg-amber-500/15 px-4 py-2 text-[11px] font-medium text-amber-200">
+            <div
+              role="alert"
+              className="border-b border-amber-400/30 bg-amber-500/15 px-4 py-2 text-[11px] font-medium text-amber-200"
+            >
               {limitWarning}
             </div>
           )}
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-            <div className="sticky top-0 z-20 -mx-4 bg-[#0A0F1D]/95 px-4 pb-1 pt-0.5 backdrop-blur-sm">
+            <div className="sticky top-0 z-20 -mx-4 space-y-1 bg-[#0A0F1D]/95 px-4 pb-1.5 pt-0.5 backdrop-blur-sm">
+              <label
+                htmlFor="crashlab-country-search"
+                className="block text-[11px] font-medium tracking-wide text-[#94A3B8]"
+              >
+                ძებნა
+              </label>
               <input
+                id="crashlab-country-search"
                 ref={searchInputRef}
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ძებნა ქართულად (მაგ. საქართველო)..."
-                aria-label="ძებნა ქართულად"
                 className="h-9 w-full rounded-[12px] border border-white/10 bg-[#0D1220] px-3 text-[12px] text-[#F8FAFC] placeholder-[#64748B] transition-colors duration-150 focus:border-[#F5B729] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B729]"
               />
             </div>
 
-            <QuickGroups selectedCodes={selectedCodes} maxSelected={maxSelected} onToggleGroup={onToggleGroup} />
+            <QuickGroups
+              selectedCodes={selectedCodes}
+              maxSelected={maxSelected}
+              onToggleGroup={onToggleGroup}
+            />
 
             <CountryList
               selectedCodes={selectedCodes}
@@ -178,7 +204,9 @@ export function CountryFilter({
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-white/10 bg-[#0D1220] px-4 py-2.5">
-            <span className="text-[11px] text-[#94A3B8]">შეადარეთ მაქსიმუმ {maxSelected} ქვეყანა</span>
+            <span className="text-[11px] text-[#94A3B8]">
+              შეადარეთ მაქსიმუმ {maxSelected} ქვეყანა
+            </span>
             <button
               type="button"
               onClick={closePopover}
