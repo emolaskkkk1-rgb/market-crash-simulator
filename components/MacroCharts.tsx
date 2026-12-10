@@ -292,26 +292,13 @@ const KA_OVERRIDES: Record<string, string> = {
 };
 const kaDisplay = typeof Intl !== "undefined" && Intl.DisplayNames ? new Intl.DisplayNames(["ka"], { type: "region" }) : null;
 const ISO3_TO_2: Record<string, string> = {
-  AFG:"AF",ALB:"AL",DZA:"DZ",AND:"AD",AGO:"AO",ATG:"AG",ARG:"AR",ARM:"AM",AUS:"AU",AUT:"AT",
-  AZE:"AZ",BHS:"BS",BHR:"BH",BGD:"BD",BRB:"BB",BLR:"BY",BEL:"BE",BLZ:"BZ",BEN:"BJ",BTN:"BT",
-  BOL:"BO",BIH:"BA",BWA:"BW",BRA:"BR",BRN:"BN",BGR:"BG",BFA:"BF",BDI:"BI",CPV:"CV",KHM:"KH",
-  CMR:"CM",CAN:"CA",CAF:"CF",TCD:"TD",CHL:"CL",CHN:"CN",COL:"CO",COM:"KM",COG:"CG",COD:"CD",
-  CRI:"CR",CIV:"CI",HRV:"HR",CUB:"CU",CYP:"CY",CZE:"CZ",DNK:"DK",DJI:"DJ",DMA:"DM",DOM:"DO",
-  ECU:"EC",EGY:"EG",SLV:"SV",GNQ:"GQ",ERI:"ER",EST:"EE",SWZ:"SZ",ETH:"ET",FJI:"FJ",FIN:"FI",
-  FRA:"FR",GAB:"GA",GMB:"GM",GEO:"GE",DEU:"DE",GHA:"GH",GRC:"GR",GRD:"GD",GTM:"GT",GIN:"GN",
-  GNB:"GW",GUY:"GY",HTI:"HT",HND:"HN",HUN:"HU",ISL:"IS",IND:"IN",IDN:"ID",IRN:"IR",IRQ:"IQ",
-  IRL:"IE",ISR:"IL",ITA:"IT",JAM:"JM",JPN:"JP",JOR:"JO",KAZ:"KZ",KEN:"KE",KIR:"KI",PRK:"KP",
-  KOR:"KR",KWT:"KW",KGZ:"KG",LAO:"LA",LVA:"LV",LBN:"LB",LSO:"LS",LBR:"LR",LBY:"LY",LIE:"LI",
-  LTU:"LT",LUX:"LU",MDG:"MG",MWI:"MW",MYS:"MY",MDV:"MV",MLI:"ML",MLT:"MT",MHL:"MH",MRT:"MR",
-  MUS:"MU",MEX:"MX",FSM:"FM",MDA:"MD",MCO:"MC",MNG:"MN",MNE:"ME",MAR:"MA",MOZ:"MZ",MMR:"MM",
-  NAM:"NA",NRU:"NR",NPL:"NP",NLD:"NL",NZL:"NZ",NIC:"NI",NER:"NE",NGA:"NG",MKD:"MK",NOR:"NO",
-  OMN:"OM",PAK:"PK",PLW:"PW",PAN:"PA",PNG:"PG",PRY:"PY",PER:"PE",PHL:"PH",POL:"PL",PRT:"PT",
-  QAT:"QA",ROU:"RO",RUS:"RU",RWA:"RW",KNA:"KN",LCA:"LC",VCT:"VC",WSM:"WS",SMR:"SM",STP:"ST",
-  SAU:"SA",SEN:"SN",SRB:"RS",SYC:"SC",SLE:"SL",SGP:"SG",SVK:"SK",SVN:"SI",SLB:"SB",SOM:"SO",
-  ZAF:"ZA",SSD:"SS",ESP:"ES",LKA:"LK",SDN:"SD",SUR:"SR",SWE:"SE",CHE:"CH",SYR:"SY",TWN:"TW",
-  TJK:"TJ",TZA:"TZ",THA:"TH",TLS:"TL",TGO:"TG",TON:"TO",TTO:"TT",TUN:"TN",TUR:"TR",TKM:"TM",
-  TUV:"TV",UGA:"UG",UKR:"UA",ARE:"AE",GBR:"GB",USA:"US",URY:"UY",UZB:"UZ",VUT:"VU",VEN:"VE",
-  VNM:"VN",YEM:"YE",ZMB:"ZM",ZWE:"ZW",PSE:"PS",XKX:"XK",HKG:"HK",MAC:"MO"
+  GEO:"GE",USA:"US",GBR:"GB",DEU:"DE",FRA:"FR",ITA:"IT",ESP:"ES",JPN:"JP",CHN:"CN",IND:"IN",
+  TUR:"TR",ARM:"AM",AZE:"AZ",RUS:"RU",UKR:"UA",POL:"PL",EST:"EE",LVA:"LV",LTU:"LT",CAN:"CA",
+  AUS:"AU",BRA:"BR",ARG:"AR",MEX:"MX",KOR:"KR",SAU:"SA",ARE:"AE",ISR:"IL",EGY:"EG",ZAF:"ZA",
+  NGA:"NG",CHE:"CH",SWE:"SE",NOR:"NO",FIN:"FI",DNK:"DK",NLD:"NL",BEL:"BE",AUT:"AT",GRC:"GR",
+  PRT:"PT",IRL:"IE",NZL:"NZ",SGP:"SG",MYS:"MY",THA:"TH",VNM:"VN",IDN:"ID",PHL:"PH",KAZ:"KZ",
+  UZB:"UZ",BLR:"BY",MDA:"MD",ROU:"RO",BGR:"BG",HUN:"HU",CZE:"CZ",SVK:"SK",HRV:"HR",SRB:"RS",
+  ISL:"IS",LUX:"LU",QAT:"QA",KWT:"KW",CHL:"CL",COL:"CO",PER:"PE",PAK:"PK",BGD:"BD"
 };
 function toGeorgianCountry(code: string, fallback: string): string {
   if (KA_OVERRIDES[code]) return KA_OVERRIDES[code];
@@ -523,7 +510,7 @@ export default function MacroCharts() {
     const q = searchQuery.trim().toLowerCase();
     const matchesSearch =
       !q ||
-      toGeorgianCountry(c.code, c.nameKa).toLowerCase().includes(q) ||
+      c.nameKa.toLowerCase().includes(q) ||
       c.nameEn.toLowerCase().includes(q) ||
       c.code.toLowerCase().includes(q);
     return matchesRegion && matchesSearch;
@@ -687,10 +674,9 @@ export default function MacroCharts() {
         {/* View Switcher Toolbar with Clean FinTech SVG Icons */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-y border-white/[0.07] py-3 mb-5">
           <div className="flex flex-wrap gap-1.5">
-<div ref={dropdownRef} className="relative">
             <button
               type="button"
-              onClick={() => setCountryDropdownOpen((prev: boolean) => !prev)}
+              onClick={() => setViewMode('map')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 viewMode === 'map'
                   ? 'bg-white/15 text-white border border-white/20'
@@ -703,151 +689,6 @@ export default function MacroCharts() {
               </svg>
               <span>რუკა</span>
             </button>
-{countryDropdownOpen && (
-  <div className="absolute right-0 top-full mt-2 z-50 w-80 sm:w-96 rounded-xl border border-white/15 bg-[#0A0E17] p-3.5 shadow-2xl shadow-black/90">
-    <div className="flex items-center justify-between mb-2">
-      <span className="text-xs font-semibold text-white">აირჩიეთ ქვეყნები შესადარებლად</span>
-      {selectedCodes.length > 1 && (
-        <button
-          type="button"
-          onClick={() => setSelectedCodes(["GEO"])}
-          className="text-[11px] text-amber-400 hover:underline"
-        >
-          გასუფთავება
-        </button>
-      )}
-    </div>
-
-    <div className="flex flex-wrap gap-1.5 mb-2.5">
-      {selectedCodes.map((sc) => {
-        const found = filteredCountries.find((item) => item.code === sc);
-        const lbl = toGeorgianCountry(sc, found?.nameKa || sc);
-        return (
-          <span
-            key={sc}
-            className="inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[11px] text-zinc-200"
-          >
-            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: found?.color || "#38bdf8" }} />
-            {lbl}
-            {selectedCodes.length > 1 && (
-              <button
-                type="button"
-                onClick={() => toggleCountry(sc)}
-                className="ml-0.5 text-zinc-400 hover:text-rose-400"
-              >
-                ×
-              </button>
-            )}
-          </span>
-        );
-      })}
-    </div>
-
-    <div className="relative mb-2">
-      <select
-        value={regionFilter}
-        onChange={(e) => setRegionFilter(e.target.value as RegionKey)}
-        className="w-full appearance-none rounded-lg border border-white/10 bg-[#060910] px-3 py-1.5 pr-8 text-xs text-zinc-200 focus:border-sky-400 focus:outline-none cursor-pointer"
-      >
-        {(Object.keys(REGION_LABELS) as RegionKey[]).map((key) => (
-          <option key={key} value={key}>
-            {REGION_LABELS[key]}
-          </option>
-        ))}
-      </select>
-      <svg
-        className="pointer-events-none absolute right-2.5 top-2 h-3.5 w-3.5 text-zinc-400"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <polyline points="6 9 12 15 18 9" />
-      </svg>
-    </div>
-
-    <div className="flex flex-wrap gap-1.5 mb-2.5">
-      <button
-        type="button"
-        onClick={() => applyGroupPreset(["GEO", "ARM", "AZE", "TUR"])}
-        className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300 transition"
-      >
-        + კავკასია და რეგიონი
-      </button>
-      <button
-        type="button"
-        onClick={() => applyGroupPreset(["GEO", "USA", "DEU", "GBR", "JPN"])}
-        className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-sky-400/50 hover:text-sky-300 transition"
-      >
-        + G7 ლიდერები
-      </button>
-      <button
-        type="button"
-        onClick={() => applyGroupPreset(["GEO", "EST", "LTU", "LVA", "POL"])}
-        className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-emerald-400/50 hover:text-emerald-300 transition"
-      >
-        + აღმ. ევროპა
-      </button>
-    </div>
-
-    <div className="relative mb-2">
-      <svg
-        className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-      <input
-        type="text"
-        value={searchQuery}
-        onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder="ძებნა ქართულად (მაგ. საქართველო)..."
-        className="w-full rounded-lg border border-white/10 bg-[#060910] pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-sky-400 focus:outline-none"
-      />
-    </div>
-
-    <div className="max-h-60 overflow-y-auto space-y-1 pr-1">
-      {filteredCountries.map((c) => {
-        const active = selectedCodes.includes(c.code);
-        const currentVal = dataCache[indicator]?.[c.code]?.[activeYear];
-        const labelKa = toGeorgianCountry(c.code, c.nameKa);
-        return (
-          <label
-            key={c.code}
-            onClick={() => toggleCountry(c.code)}
-            className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs cursor-pointer transition ${
-              active
-                ? "bg-white/10 text-white font-medium"
-                : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
-            }`}
-          >
-            <div className="flex items-center gap-2 truncate pr-2">
-              <span
-                className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[9px] ${
-                  active
-                    ? "border-transparent text-zinc-950 font-bold"
-                    : "border-white/25 bg-transparent"
-                }`}
-                style={{ backgroundColor: active ? c.color : "transparent" }}
-              >
-                {active ? "✓" : ""}
-              </span>
-              <span className="truncate">{labelKa}</span>
-            </div>
-            <span className="font-mono text-[10px] text-zinc-400 shrink-0">
-              {currentVal !== undefined ? `${currentVal}%` : ""}
-            </span>
-          </label>
-        );
-      })}
-    </div>
-  </div>
-)}
-</div>
 
             <button
               type="button"
@@ -1311,7 +1152,178 @@ export default function MacroCharts() {
             </div>
           </div>
 
+          {/* Compact Collapsible Country Filter Popover */}
+          <div ref={dropdownRef} className="relative mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0B0F17]/90 px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-medium text-zinc-400">შერჩეული ქვეყნები:</span>
+              {selectedCodes.map((code) => {
+                const meta = filteredCountries.find((item) => item.code === code);
+                const label = meta ? toGeorgianCountry(code, meta.nameKa) : toGeorgianCountry(code, code);
+                return (
+                  <span
+                    key={code}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-zinc-200"
+                  >
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: meta?.color || "#38bdf8" }} />
+                    {label}
+                    {selectedCodes.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleCountry(code)}
+                        className="ml-0.5 text-zinc-400 hover:text-rose-400"
+                        aria-label="წაშლა"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </span>
+                );
+              })}
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setCountryDropdownOpen((prev: boolean) => !prev)}
+                className="inline-flex items-center gap-2 rounded-lg border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/20 transition cursor-pointer"
+              >
+                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                </svg>
+                <span>ქვეყნების ფილტრი ({selectedCodes.length})</span>
+                <svg
+                  className={`h-3.5 w-3.5 transition-transform ${countryDropdownOpen ? "rotate-180" : ""}`}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+
+              {countryDropdownOpen && (
+                <div className="absolute right-0 bottom-full mb-2 z-50 w-80 sm:w-96 rounded-xl border border-white/15 bg-[#0A0E17] p-3.5 shadow-2xl shadow-black/80">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="text-xs font-semibold text-white">აირჩიეთ ქვეყნები შესადარებლად</span>
+                    {selectedCodes.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCodes(["GEO"])}
+                        className="text-[11px] text-amber-400 hover:underline"
+                      >
+                        გასუფთავება
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="relative mb-2">
+                    <select
+                      value={regionFilter}
+                      onChange={(e) => setRegionFilter(e.target.value as RegionKey)}
+                      className="w-full appearance-none rounded-lg border border-white/10 bg-[#060910] px-3 py-1.5 pr-8 text-xs text-zinc-200 focus:border-sky-400 focus:outline-none cursor-pointer"
+                    >
+                      {(Object.keys(REGION_LABELS) as RegionKey[]).map((key) => (
+                        <option key={key} value={key}>
+                          {REGION_LABELS[key]}
+                        </option>
+                      ))}
+                    </select>
+                    <svg
+                      className="pointer-events-none absolute right-2.5 top-2 h-3.5 w-3.5 text-zinc-400"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 mb-2.5">
+                    <button
+                      type="button"
+                      onClick={() => applyGroupPreset(["GEO", "ARM", "AZE", "TUR"])}
+                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300 transition"
+                    >
+                      + კავკასია და რეგიონი
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyGroupPreset(["GEO", "USA", "DEU", "GBR", "JPN"])}
+                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-sky-400/50 hover:text-sky-300 transition"
+                    >
+                      + G7 ლიდერები
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyGroupPreset(["GEO", "EST", "LTU", "LVA", "POL"])}
+                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-emerald-400/50 hover:text-emerald-300 transition"
+                    >
+                      + აღმ. ევროპა
+                    </button>
+                  </div>
+
+                  <div className="relative mb-2">
+                    <svg
+                      className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="ძებნა ქართულად (მაგ. საქართველო)..."
+                      className="w-full rounded-lg border border-white/10 bg-[#060910] pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-sky-400 focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="max-h-56 overflow-y-auto space-y-1 pr-1">
+                    {filteredCountries.map((c) => {
+                      const active = selectedCodes.includes(c.code);
+                      const currentVal = dataCache[indicator]?.[c.code]?.[activeYear];
+                      const labelKa = toGeorgianCountry(c.code, c.nameKa);
+                      return (
+                        <label
+                          key={c.code}
+                          onClick={() => toggleCountry(c.code)}
+                          className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs cursor-pointer transition ${
+                            active
+                              ? "bg-white/10 text-white font-medium"
+                              : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 truncate pr-2">
+                            <span
+                              className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[9px] ${
+                                active
+                                  ? "border-transparent text-zinc-950 font-bold"
+                                  : "border-white/25 bg-transparent"
+                              }`}
+                              style={{ backgroundColor: active ? c.color : "transparent" }}
+                            >
+                              {active ? "✓" : ""}
+                            </span>
+                            <span className="truncate">{labelKa}</span>
+                          </div>
+                          <span className="font-mono text-[10px] text-zinc-400 shrink-0">
+                            {currentVal !== undefined ? `${currentVal}%` : ""}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
+        </div>
 
         {/* Source Footer */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
