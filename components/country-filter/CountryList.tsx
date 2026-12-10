@@ -152,62 +152,54 @@ export function CountryList({
 
   return (
     <div className="space-y-2.5">
-      <div className="space-y-1">
-        <div className="text-[11px] font-medium tracking-wide text-[#94A3B8]">
-          რეგიონი
-        </div>
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setRegionOpen((o) => !o)}
-            aria-expanded={regionOpen}
-            aria-haspopup="listbox"
-            className="flex h-9 w-full items-center justify-between rounded-[12px] border border-white/10 bg-[#0D1220] px-3 text-left text-[12px] font-medium text-[#E2E8F0] transition-colors duration-150 hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B729]"
-          >
-            <span className="truncate">{currentRegionLabel}</span>
-            <span
-              className="ml-2 text-[10px] text-[#94A3B8]"
-              aria-hidden="true"
-            >
-              {regionOpen ? "▲" : "▼"}
-            </span>
-          </button>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setRegionOpen((o) => !o)}
+          aria-expanded={regionOpen}
+          aria-haspopup="listbox"
+          className="flex h-9 w-full items-center justify-between rounded-[12px] border border-white/10 bg-[#0D1220] px-3 text-left text-[12px] font-medium text-[#E2E8F0] transition-colors duration-150 hover:border-white/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B729]"
+        >
+          <span className="truncate">{currentRegionLabel}</span>
+          <span className="ml-2 text-[10px] text-[#94A3B8]" aria-hidden="true">
+            {regionOpen ? "▲" : "▼"}
+          </span>
+        </button>
 
-          {regionOpen && (
-            <ul
-              role="listbox"
-              aria-label="რეგიონის ფილტრი"
-              className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-[12px] border border-white/15 bg-[#0D1220] p-1 shadow-xl"
-            >
-              {REGION_OPTIONS.map((opt) => {
-                const active = opt.key === region;
-                return (
-                  <li key={opt.key} role="option" aria-selected={active}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onRegionChange(opt.key);
-                        setRegionOpen(false);
-                        setActiveIndex(0);
-                        setScrollTop(0);
-                        if (listRef.current) listRef.current.scrollTop = 0;
-                      }}
-                      className={[
-                        "flex w-full items-center justify-between rounded-[10px] px-2.5 py-2 text-left text-[12px] transition-colors duration-150",
-                        active
-                          ? "bg-[#F5B729]/15 font-semibold text-[#F5B729]"
-                          : "text-[#E2E8F0] hover:bg-white/[0.05]",
-                      ].join(" ")}
-                    >
-                      <span className="truncate">{opt.labelKa}</span>
-                      {active && <span aria-hidden="true">✓</span>}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+        {regionOpen && (
+          <ul
+            role="listbox"
+            aria-label="რეგიონის ფილტრი"
+            className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-[12px] border border-white/15 bg-[#0D1220] p-1 shadow-xl"
+          >
+            {REGION_OPTIONS.map((opt) => {
+              const active = opt.key === region;
+              return (
+                <li key={opt.key} role="option" aria-selected={active}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onRegionChange(opt.key);
+                      setRegionOpen(false);
+                      setActiveIndex(0);
+                      setScrollTop(0);
+                      if (listRef.current) listRef.current.scrollTop = 0;
+                    }}
+                    className={[
+                      "flex w-full items-center justify-between rounded-[10px] px-2.5 py-2 text-left text-[12px] transition-colors duration-150",
+                      active
+                        ? "bg-[#F5B729]/15 font-semibold text-[#F5B729]"
+                        : "text-[#E2E8F0] hover:bg-white/[0.05]",
+                    ].join(" ")}
+                  >
+                    <span className="truncate">{opt.labelKa}</span>
+                    {active && <span aria-hidden="true">✓</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       {loading ? (

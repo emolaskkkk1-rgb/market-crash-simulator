@@ -16,15 +16,11 @@ export function SelectedRail({
 }) {
   return (
     <div className="flex h-full w-full flex-col overflow-hidden">
-      <div className="mb-2 flex items-center justify-between text-[12px] font-semibold tracking-tight text-[#CBD5E1]">
-        <span>შერჩეული ქვეყნები</span>
-        <span className="font-mono text-[10px] font-normal text-[#94A3B8]">
-          {selectedCodes.length}
-        </span>
+      <div className="mb-2 text-[12px] font-semibold tracking-tight text-[#CBD5E1]">
+        შერჩეული ქვეყნები
       </div>
-
       {selectedCodes.length === 0 ? (
-        <div className="rounded-[12px] border border-dashed border-white/10 bg-[#070A12]/40 p-2.5 text-[12px] leading-relaxed text-[#64748B]">
+        <div className="text-[12px] leading-relaxed text-[#64748B]">
           აირჩიეთ ქვეყნები შესადარებლად
         </div>
       ) : (
@@ -47,7 +43,7 @@ export function SelectedRail({
                 title={isGeorgia ? `${nameKa} (მთავარი)` : nameKa}
                 onMouseEnter={() => onHoverCountry?.(upper)}
                 onMouseLeave={() => onHoverCountry?.(null)}
-                className="flex h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-[12px] border border-white/10 bg-[#0D1220] px-2.5 text-[12px] text-[#F8FAFC] transition-colors duration-150 hover:border-white/25"
+                className="flex h-8 w-full min-w-0 items-center justify-between gap-1.5 rounded-[12px] border border-white/10 bg-[#0D1220] px-2.5 text-[12px] text-[#F8FAFC] transition-colors duration-150 hover:border-white/20"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <span

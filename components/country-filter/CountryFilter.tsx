@@ -119,7 +119,7 @@ export function CountryFilter({
           aria-label="ქვეყნების ფილტრი"
           className="fixed inset-x-0 bottom-0 z-50 flex max-h-[70vh] w-full flex-col overflow-hidden rounded-t-[16px] border border-white/15 bg-[#0A0F1D] shadow-2xl transition-all duration-150 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[360px] sm:rounded-[16px]"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#0D1220] px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
             <div className="min-w-0">
               <div className="truncate text-[13px] font-semibold text-[#F8FAFC]">
                 აირჩიეთ ქვეყნები შესადარებლად
@@ -132,7 +132,7 @@ export function CountryFilter({
               type="button"
               onClick={onClearAll}
               disabled={selectedCodes.length === 0}
-              className="shrink-0 rounded-[10px] border border-white/10 bg-[#070A12] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] transition-colors duration-150 hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B729]"
+              className="shrink-0 rounded-[10px] border border-white/10 bg-[#0D1220] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] transition-colors duration-150 hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B729]"
             >
               გასუფთავება
             </button>
@@ -164,20 +164,14 @@ export function CountryFilter({
           )}
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-            <div className="sticky top-0 z-20 -mx-4 space-y-1 bg-[#0A0F1D]/95 px-4 pb-1.5 pt-0.5 backdrop-blur-sm">
-              <label
-                htmlFor="crashlab-country-search"
-                className="block text-[11px] font-medium tracking-wide text-[#94A3B8]"
-              >
-                ძებნა
-              </label>
+            <div className="sticky top-0 z-20 -mx-4 bg-[#0A0F1D]/95 px-4 pb-1 pt-0.5 backdrop-blur-sm">
               <input
-                id="crashlab-country-search"
                 ref={searchInputRef}
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ძებნა ქართულად (მაგ. საქართველო)..."
+                aria-label="ძებნა ქართულად"
                 className="h-9 w-full rounded-[12px] border border-white/10 bg-[#0D1220] px-3 text-[12px] text-[#F8FAFC] placeholder-[#64748B] transition-colors duration-150 focus:border-[#F5B729] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B729]"
               />
             </div>
