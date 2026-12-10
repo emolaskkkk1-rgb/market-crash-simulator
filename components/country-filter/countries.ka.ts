@@ -88,6 +88,10 @@ const regionDisplayEn =
 const OVERRIDE_KA: Record<string, string> = {
   GE: "საქართველო",
   US: "აშშ",
+  AM: "სომხეთი",
+  AZ: "აზერბაიჯანი",
+  TR: "თურქეთი",
+  AR: "არგენტინა",
   GB: "დიდი ბრიტანეთი",
   AE: "არაბთა გაერთიანებული საამიროები",
   CZ: "ჩეხეთი",
@@ -111,7 +115,6 @@ const OVERRIDE_KA: Record<string, string> = {
   AL: "ალბანეთი",
   DZ: "ალჟირი",
   AO: "ანგოლა",
-  AR: "არგენტინა",
 };
 
 const NEIGHBORS_OF_GEORGIA = new Set(["TR", "AM", "AZ", "RU"]);
@@ -178,17 +181,6 @@ export const COUNTRY_BY_ISO2: Record<string, CountryMetaKa> =
     acc[item.iso2] = item;
     return acc;
   }, {} as Record<string, CountryMetaKa>);
-
-export function iso2ToFlagEmoji(iso2?: string): string {
-  if (!iso2 || iso2.length !== 2) return "🏳️";
-  const up = iso2.toUpperCase();
-  const c1 = 0x1f1e6 + (up.charCodeAt(0) - 65);
-  const c2 = 0x1f1e6 + (up.charCodeAt(1) - 65);
-  if (c1 < 0x1f1e6 || c1 > 0x1f1ff || c2 < 0x1f1e6 || c2 > 0x1f1ff) {
-    return "🏳️";
-  }
-  return String.fromCodePoint(c1, c2);
-}
 
 export const georgianCollator = new Intl.Collator("ka", {
   sensitivity: "base",

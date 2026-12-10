@@ -8,7 +8,7 @@ import {
 } from "./countries.ka";
 
 const STORAGE_KEY = "crashlab.selectedCountries.v1";
-const DEFAULT_SELECTION = ["GE", "US"];
+const DEFAULT_SELECTION = ["GE", "US", "AM"];
 
 function normalizeCode(code: string): string | null {
   const up = code.trim().toUpperCase();
