@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import * as topojson from 'topojson-client';
 import worldAtlas from 'world-atlas/countries-110m.json';
+import { CountryFilter, SelectedRail, useCountrySelection, MAX_SELECTED_COUNTRIES, ISO3_TO_ISO2 } from "./country-filter";
 
 type RegionKey = 'ALL' | 'EUROPE_CAUCASUS' | 'AMERICAS' | 'ASIA' | 'MEA' | 'OCEANIA';
 
@@ -321,6 +322,7 @@ const KA_CUSTOM_NAMES: Record<string, string> = {
 };
 
 export default function MacroCharts() {
+  const crashlabFilter = useCountrySelection({ maxSelected: MAX_SELECTED_COUNTRIES });
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
 
