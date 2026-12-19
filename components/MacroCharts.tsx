@@ -5,7 +5,13 @@ import { motion, AnimatePresence } from 'motion/react';
 import { geoNaturalEarth1, geoPath } from 'd3-geo';
 import * as topojson from 'topojson-client';
 import worldAtlas from 'world-atlas/countries-110m.json';
-import { CountryFilter, SelectedRail, useCountrySelection, MAX_SELECTED_COUNTRIES, ISO3_TO_ISO2 } from "./country-filter";
+import {
+  CountryFilter,
+  SelectedRail,
+  useCountrySelection,
+  MAX_SELECTED_COUNTRIES,
+  ISO3_TO_ISO2,
+} from './country-filter';
 
 type RegionKey = 'ALL' | 'EUROPE_CAUCASUS' | 'AMERICAS' | 'ASIA' | 'MEA' | 'OCEANIA';
 
@@ -274,73 +280,60 @@ function buildSmoothPath(points: { x: number; y: number }[]) {
   }, '');
 }
 
-
 const KA_OVERRIDES: Record<string, string> = {
-  GEO: "საქართველო", USA: "აშშ", GBR: "დიდი ბრიტანეთი", DEU: "გერმანია", FRA: "საფრანგეთი",
-  ITA: "იტალია", ESP: "ესპანეთი", JPN: "იაპონია", CHN: "ჩინეთი", IND: "ინდოეთი",
-  TUR: "თურქეთი", ARM: "სომხეთი", AZE: "აზერბაიჯანი", RUS: "რუსეთი", UKR: "უკრაინა",
-  POL: "პოლონეთი", EST: "ესტონეთი", LVA: "ლატვია", LTU: "ლიეტუვა", CAN: "კანადა",
-  AUS: "ავსტრალია", BRA: "ბრაზილია", ARG: "არგენტინა", MEX: "მექსიკა", KOR: "სამხრეთ კორეა",
-  SAU: "საუდის არაბეთი", ARE: "არაბთა გაერთიანებული საამიროები", ISR: "ისრაელი", EGY: "ეგვიპტე",
-  ZAF: "სამხრეთ აფრიკა", NGA: "ნიგერია", CHE: "შვეიცარია", SWE: "შვედეთი", NOR: "ნორვეგია",
-  FIN: "ფინეთი", DNK: "დანია", NLD: "ნიდერლანდები", BEL: "ბელგია", AUT: "ავსტრია",
-  GRC: "საბერძნეთი", PRT: "პორტუგალია", IRL: "ირლანდია", NZL: "ახალი ზელანდია", SGP: "სინგაპური",
-  MYS: "მალაიზია", THA: "ტაილანდი", VNM: "ვიეტნამი", IDN: "ინდონეზია", PHL: "ფილიპინები",
-  KAZ: "ყაზახეთი", UZB: "უზბეკეთი", BLR: "ბელარუსი", MDA: "მოლდოვა", ROU: "რუმინეთი",
-  BGR: "ბულგარეთი", HUN: "უნგრეთი", CZE: "ჩეხეთი", SVK: "სლოვაკეთი", HRV: "ხორვატია",
-  SRB: "სერბეთი", ISL: "ისლანდია", LUX: "ლუქსემბურგი", QAT: "კატარი", KWT: "ქუვეითი",
-  CHL: "ჩილე", COL: "კოლუმბია", PER: "პერუ", PAK: "პაკისტანი", BGD: "ბანგლადეში"
+  GEO: 'საქართველო', USA: 'აშშ', GBR: 'დიდი ბრიტანეთი', DEU: 'გერმანია', FRA: 'საფრანგეთი',
+  ITA: 'იტალია', ESP: 'ესპანეთი', JPN: 'იაპონია', CHN: 'ჩინეთი', IND: 'ინდოეთი',
+  TUR: 'თურქეთი', ARM: 'სომხეთი', AZE: 'აზერბაიჯანი', RUS: 'რუსეთი', UKR: 'უკრაინა',
+  POL: 'პოლონეთი', EST: 'ესტონეთი', LVA: 'ლატვია', LTU: 'ლიეტუვა', CAN: 'კანადა',
+  AUS: 'ავსტრალია', BRA: 'ბრაზილია', ARG: 'არგენტინა', MEX: 'მექსიკა', KOR: 'სამხრეთ კორეა',
+  SAU: 'საუდის არაბეთი', ARE: 'არაბთა გაერთიანებული საამიროები', ISR: 'ისრაელი', EGY: 'ეგვიპტე',
+  ZAF: 'სამხრეთ აფრიკა', NGA: 'ნიგერია', CHE: 'შვეიცარია', SWE: 'შვედეთი', NOR: 'ნორვეგია',
+  FIN: 'ფინეთი', DNK: 'დანია', NLD: 'ნიდერლანდები', BEL: 'ბელგია', AUT: 'ავსტრია',
+  GRC: 'საბერძნეთი', PRT: 'პორტუგალია', IRL: 'ირლანდია', NZL: 'ახალი ზელანდია', SGP: 'სინგაპური',
+  MYS: 'მალაიზია', THA: 'ტაილანდი', VNM: 'ვიეტნამი', IDN: 'ინდონეზია', PHL: 'ფილიპინები',
+  KAZ: 'ყაზახეთი', UZB: 'უზბეკეთი', BLR: 'ბელარუსი', MDA: 'მოლდოვა', ROU: 'რუმინეთი',
+  BGR: 'ბულგარეთი', HUN: 'უნგრეთი', CZE: 'ჩეხეთი', SVK: 'სლოვაკეთი', HRV: 'ხორვატია',
+  SRB: 'სერბეთი', ISL: 'ისლანდია', LUX: 'ლუქსემბურგი', QAT: 'კატარი', KWT: 'ქუვეითი',
+  CHL: 'ჩილე', COL: 'კოლუმბია', PER: 'პერუ', PAK: 'პაკისტანი', BGD: 'ბანგლადეში',
 };
-const kaDisplay = typeof Intl !== "undefined" && Intl.DisplayNames ? new Intl.DisplayNames(["ka"], { type: "region" }) : null;
+
+const kaDisplay =
+  typeof Intl !== 'undefined' && Intl.DisplayNames
+    ? new Intl.DisplayNames(['ka'], { type: 'region' })
+    : null;
+
 const ISO3_TO_2: Record<string, string> = {
-  GEO:"GE",USA:"US",GBR:"GB",DEU:"DE",FRA:"FR",ITA:"IT",ESP:"ES",JPN:"JP",CHN:"CN",IND:"IN",
-  TUR:"TR",ARM:"AM",AZE:"AZ",RUS:"RU",UKR:"UA",POL:"PL",EST:"EE",LVA:"LV",LTU:"LT",CAN:"CA",
-  AUS:"AU",BRA:"BR",ARG:"AR",MEX:"MX",KOR:"KR",SAU:"SA",ARE:"AE",ISR:"IL",EGY:"EG",ZAF:"ZA",
-  NGA:"NG",CHE:"CH",SWE:"SE",NOR:"NO",FIN:"FI",DNK:"DK",NLD:"NL",BEL:"BE",AUT:"AT",GRC:"GR",
-  PRT:"PT",IRL:"IE",NZL:"NZ",SGP:"SG",MYS:"MY",THA:"TH",VNM:"VN",IDN:"ID",PHL:"PH",KAZ:"KZ",
-  UZB:"UZ",BLR:"BY",MDA:"MD",ROU:"RO",BGR:"BG",HUN:"HU",CZE:"CZ",SVK:"SK",HRV:"HR",SRB:"RS",
-  ISL:"IS",LUX:"LU",QAT:"QA",KWT:"KW",CHL:"CL",COL:"CO",PER:"PE",PAK:"PK",BGD:"BD"
+  GEO: 'GE', USA: 'US', GBR: 'GB', DEU: 'DE', FRA: 'FR', ITA: 'IT', ESP: 'ES', JPN: 'JP',
+  CHN: 'CN', IND: 'IN', TUR: 'TR', ARM: 'AM', AZE: 'AZ', RUS: 'RU', UKR: 'UA', POL: 'PL',
+  EST: 'EE', LVA: 'LV', LTU: 'LT', CAN: 'CA', AUS: 'AU', BRA: 'BR', ARG: 'AR', MEX: 'MX',
+  KOR: 'KR', SAU: 'SA', ARE: 'AE', ISR: 'IL', EGY: 'EG', ZAF: 'ZA', NGA: 'NG', CHE: 'CH',
+  SWE: 'SE', NOR: 'NO', FIN: 'FI', DNK: 'DK', NLD: 'NL', BEL: 'BE', AUT: 'AT', GRC: 'GR',
+  PRT: 'PT', IRL: 'IE', NZL: 'NZ', SGP: 'SG', MYS: 'MY', THA: 'TH', VNM: 'VN', IDN: 'ID',
+  PHL: 'PH', KAZ: 'KZ', UZB: 'UZ', BLR: 'BY', MDA: 'MD', ROU: 'RO', BGR: 'BG', HUN: 'HU',
+  CZE: 'CZ', SVK: 'SK', HRV: 'HR', SRB: 'RS', ISL: 'IS', LUX: 'LU', QAT: 'QA', KWT: 'KW',
+  CHL: 'CL', COL: 'CO', PER: 'PE', PAK: 'PK', BGD: 'BD',
 };
+
 function toGeorgianCountry(code: string, fallback: string): string {
   if (KA_OVERRIDES[code]) return KA_OVERRIDES[code];
   const iso2 = ISO3_TO_2[code];
   if (iso2 && kaDisplay) {
-    try { const n = kaDisplay.of(iso2); if (n && n !== iso2) return n; } catch {}
+    try {
+      const n = kaDisplay.of(iso2);
+      if (n && n !== iso2) return n;
+    } catch {
+      // fallback
+    }
   }
   return fallback;
 }
 
-
-const kaRegionNames = typeof Intl !== "undefined" ? new Intl.DisplayNames(["ka"], { type: "region" }) : null;
-const KA_CUSTOM_NAMES: Record<string, string> = {
-  GEO: "საქართველო", USA: "აშშ", DEU: "გერმანია", GBR: "დიდი ბრიტანეთი",
-  FRA: "საფრანგეთი", JPN: "იაპონია", CHN: "ჩინეთი", TUR: "თურქეთი",
-  ARM: "სომხეთი", AZE: "აზერბაიჯანი", UKR: "უკრაინა", POL: "პოლონეთი",
-  EST: "ესტონეთი", LVA: "ლატვია", LTU: "ლიეტუვა", ITA: "იტალია",
-  ESP: "ესპანეთი", CAN: "კანადა", AUS: "ავსტრალია", KOR: "სამხრეთ კორეა",
-  IND: "ინდოეთი", BRA: "ბრაზილია", ISR: "ისრაელი", ARE: "არაბთა გაერთიანებული საამიროები"
-};
-
 export default function MacroCharts() {
   const crashlabFilter = useCountrySelection({ maxSelected: MAX_SELECTED_COUNTRIES });
-  const [externalFilterOpen, setExternalFilterOpen] = React.useState(false);
-  const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
-  const dropdownRef = React.useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setCountryDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, []);
+  const [externalFilterOpen, setExternalFilterOpen] = useState(false);
   const [indicator, setIndicator] = useState<'gdp' | 'inflation'>('gdp');
   const [viewMode, setViewMode] = useState<'map' | 'line' | 'bar' | 'table'>('map');
   const [selectedCodes, setSelectedCodes] = useState<string[]>(['GEO', 'USA']);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [regionFilter, setRegionFilter] = useState<RegionKey>('ALL');
   const [yearIndex, setYearIndex] = useState<number>(YEARS.length - 1);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [showDrawer, setShowDrawer] = useState<boolean>(true);
@@ -466,7 +459,7 @@ export default function MacroCharts() {
     return () => {
       cancelled = true;
     };
-  }, [indicator, wbCode]);
+  }, [indicator, wbCode, countryDirectory, dataCache]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -495,12 +488,8 @@ export default function MacroCharts() {
       if (prev.includes(code)) {
         return prev.length > 1 ? prev.filter((c) => c !== code) : prev;
       }
-      return [...prev, code];
+      return prev.length >= MAX_SELECTED_COUNTRIES ? prev : [...prev, code];
     });
-  };
-
-  const applyGroupPreset = (codes: string[]) => {
-    setSelectedCodes(codes);
   };
 
   const allCountriesList = useMemo(() => {
@@ -519,18 +508,23 @@ export default function MacroCharts() {
     ];
   }, [countryDirectory, selectedCodes]);
 
-  const filteredCountries = allCountriesList.filter((c) => {
-    const matchesRegion = regionFilter === 'ALL' || c.region === regionFilter;
-    const q = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      c.nameKa.toLowerCase().includes(q) ||
-      c.nameEn.toLowerCase().includes(q) ||
-      c.code.toLowerCase().includes(q);
-    return matchesRegion && matchesSearch;
-  });
+  const valuesByIso2 = useMemo(() => {
+    const map: Record<string, number> = {};
+    const yearMap = dataCache[indicator] || {};
+    for (const [iso3, yrs] of Object.entries(yearMap)) {
+      const iso2 = COUNTRY_INFO[iso3]?.iso2 || ISO3_TO_ISO2[iso3];
+      const val = yrs?.[activeYear];
+      if (iso2 && typeof val === 'number') {
+        map[iso2] = val;
+      }
+    }
+    return map;
+  }, [dataCache, indicator, activeYear]);
 
-  const currentSeries = selectedCodes.map((code) => {
+  const activeSelectionCodes =
+    crashlabFilter.selectedCodes?.length ? crashlabFilter.selectedCodes : selectedCodes;
+
+  const currentSeries = activeSelectionCodes.map((code) => {
     const meta = countryDirectory[code] || {
       code,
       iso2: COUNTRY_INFO[code]?.iso2 || '',
@@ -574,7 +568,7 @@ export default function MacroCharts() {
   const getCountryFill = (iso3?: string) => {
     if (!iso3) return '#151B28';
     const val = dataCache[indicator]?.[iso3]?.[activeYear];
-    const isSelected = selectedCodes.includes(iso3);
+    const isSelected = activeSelectionCodes.includes(iso3);
     if (val === undefined) return isSelected ? '#334155' : '#182030';
     if (indicator === 'gdp') {
       if (val < -2) return isSelected ? '#F43F5E' : '#BE123C';
@@ -582,12 +576,11 @@ export default function MacroCharts() {
       if (val >= 5) return isSelected ? '#10B981' : '#047857';
       if (val >= 2) return isSelected ? '#38BDF8' : '#0284C7';
       return isSelected ? '#7DD3FC' : '#075985';
-    } else {
-      if (val >= 10) return isSelected ? '#F43F5E' : '#BE123C';
-      if (val >= 5) return isSelected ? '#F59E0B' : '#B45309';
-      if (val >= 2) return isSelected ? '#38BDF8' : '#0284C7';
-      return isSelected ? '#10B981' : '#065F46';
     }
+    if (val >= 10) return isSelected ? '#F43F5E' : '#BE123C';
+    if (val >= 5) return isSelected ? '#F59E0B' : '#B45309';
+    if (val >= 2) return isSelected ? '#38BDF8' : '#0284C7';
+    return isSelected ? '#10B981' : '#065F46';
   };
 
   const renderTooltipSparkline = (yearly?: Record<number, number>) => {
@@ -635,7 +628,7 @@ export default function MacroCharts() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.5 }}
-      className="mx-auto mb-16 max-w-5xl px-4"
+      className="mx-auto mb-16 max-w-6xl px-4"
     >
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1017]/95 p-5 sm:p-7 shadow-2xl backdrop-blur-xl">
         <div className="pointer-events-none absolute -top-px left-1/4 right-1/4 h-px bg-gradient-to-r from-transparent via-sky-400/70 to-transparent" />
@@ -656,31 +649,86 @@ export default function MacroCharts() {
             </h3>
           </div>
 
-          <div className="relative flex rounded-xl border border-white/10 bg-[#131722] p-1 self-start">
-            {([
-              { id: 'gdp', label: 'მშპ-ს ზრდა (GDP)' },
-              { id: 'inflation', label: 'ინფლაცია (CPI)' },
-            ] as const).map((tab) => {
-              const active = indicator === tab.id;
-              return (
-                <CountryFilter
-  selectedCodes={crashlabFilter.selectedCodes}
-  colorByCode={crashlabFilter.colorByCode}
-  maxSelected={crashlabFilter.maxSelected}
-  valuesByIso2={currentValuesByIso2 ?? {}}
-  loading={loading}
-  limitWarning={crashlabFilter.limitWarning}
-  canUndoClear={crashlabFilter.canUndoClear}
-  externalOpen={externalFilterOpen}
-  onExternalOpenHandled={() => setExternalFilterOpen(false)}
-  onToggleCountry={crashlabFilter.toggleCountry}
-  onRemoveCountry={crashlabFilter.removeCountry}
-  onClearAll={crashlabFilter.clearAll}
-  onUndoClear={crashlabFilter.undoClear}
-  onDismissUndo={crashlabFilter.dismissUndo}
-  onToggleGroup={crashlabFilter.toggleGroup}
-  onHoverCountry={crashlabFilter.setHoveredCode}
-/>
+          <div className="flex flex-wrap items-center gap-2.5 self-start">
+            <div className="relative flex rounded-xl border border-white/10 bg-[#131722] p-1">
+              {(
+                [
+                  { id: 'gdp', label: 'მშპ-ს ზრდა (GDP)' },
+                  { id: 'inflation', label: 'ინფლაცია (CPI)' },
+                ] as const
+              ).map((tab) => {
+                const active = indicator === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setIndicator(tab.id)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                      active
+                        ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
+                        : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <CountryFilter
+              selectedCodes={crashlabFilter.selectedCodes}
+              colorByCode={crashlabFilter.colorByCode}
+              maxSelected={crashlabFilter.maxSelected}
+              valuesByIso2={valuesByIso2}
+              loading={loadingData}
+              limitWarning={crashlabFilter.limitWarning}
+              canUndoClear={crashlabFilter.canUndoClear}
+              externalOpen={externalFilterOpen}
+              onExternalOpenHandled={() => setExternalFilterOpen(false)}
+              onToggleCountry={crashlabFilter.toggleCountry}
+              onRemoveCountry={crashlabFilter.removeCountry}
+              onClearAll={crashlabFilter.clearAll}
+              onUndoClear={crashlabFilter.undoClear}
+              onDismissUndo={crashlabFilter.dismissUndo}
+              onToggleGroup={crashlabFilter.toggleGroup}
+              onHoverCountry={crashlabFilter.setHoveredCode}
+            />
+          </div>
+        </div>
+
+        {/* View Mode Bar */}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap rounded-xl border border-white/10 bg-[#131722] p-1">
+            {(
+              [
+                { id: 'map', label: 'რუკა' },
+                { id: 'line', label: 'ხაზოვანი' },
+                { id: 'bar', label: 'სვეტოვანი' },
+                { id: 'table', label: 'ცხრილი' },
+              ] as const
+            ).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setViewMode(m.id)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  viewMode === m.id
+                    ? 'bg-white/10 text-white'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowDrawer((v) => !v)}
+            className="rounded-xl border border-white/10 bg-[#131722] px-3 py-1.5 text-xs text-zinc-300 hover:text-white"
+          >
+            {showDrawer ? 'პანელის დამალვა' : 'შერჩეული ქვეყნები'}
+          </button>
         </div>
 
         {/* Main Workspace */}
@@ -706,7 +754,9 @@ export default function MacroCharts() {
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: meta.color }}
                       />
-                      <span className="text-zinc-300">{toGeorgianCountry(meta.code, meta.nameKa)}:</span>
+                      <span className="text-zinc-300">
+                        {toGeorgianCountry(meta.code, meta.nameKa)}:
+                      </span>
                       <span className="font-mono font-bold text-white">
                         {val !== undefined ? `${val > 0 ? '+' : ''}${val}%` : 'არ არის'}
                       </span>
@@ -716,7 +766,7 @@ export default function MacroCharts() {
               </div>
             </div>
 
-            <div className="relative rounded-xl border border-white/[0.07] bg-[#080B11] p-3 sm:p-4 min-h-[340px] flex flex-col justify-center">
+            <div className="relative rounded-xl border border-white/[0.07] bg-[#080B11] p-3 sm:p-4 min-h-[340px] flex flex-col justify-between">
               <AnimatePresence mode="wait">
                 {viewMode === 'map' && (
                   <motion.div
@@ -731,14 +781,12 @@ export default function MacroCharts() {
                       <g>
                         {mapFeatures.map((feat: any) => {
                           const iso3 = feat.iso3 as string | undefined;
-                          const isSelected = iso3 ? selectedCodes.includes(iso3) : false;
+                          const isSelected = iso3 ? activeSelectionCodes.includes(iso3) : false;
                           const yearly = iso3 ? dataCache[indicator]?.[iso3] : undefined;
                           const val = yearly?.[activeYear];
                           const meta = iso3 ? countryDirectory[iso3] : undefined;
                           const displayNameKa = meta?.nameKa || feat.nameKa;
-                          const displayRegionKa = meta
-                            ? REGION_LABELS[meta.region]
-                            : 'მსოფლიო';
+                          const displayRegionKa = meta ? REGION_LABELS[meta.region] : 'მსოფლიო';
 
                           return (
                             <path
@@ -757,7 +805,7 @@ export default function MacroCharts() {
                                 const rect = e.currentTarget.ownerSVGElement?.getBoundingClientRect();
                                 if (!rect) return;
                                 setHoveredMapCountry({
-                                  nameKa: toGeorgianCountry(iso3 || "", displayNameKa),
+                                  nameKa: toGeorgianCountry(iso3 || '', displayNameKa),
                                   regionKa: displayRegionKa,
                                   code: iso3,
                                   val,
@@ -775,8 +823,8 @@ export default function MacroCharts() {
                     {hoveredMapCountry && (
                       <div
                         style={{
-                          left: Math.min(Math.max(hoveredMapCountry.x + 14, 10), 420),
-                          top: Math.max(hoveredMapCountry.y - 70, 10),
+                          left: `${Math.min(Math.max(hoveredMapCountry.x + 14, 10), 420)}px`,
+                          top: `${Math.max(hoveredMapCountry.y - 70, 10)}px`,
                         }}
                         className="pointer-events-none absolute z-20 w-52 rounded-xl border border-white/15 bg-[#0D1017]/95 p-3 text-xs shadow-2xl backdrop-blur"
                       >
@@ -952,7 +1000,9 @@ export default function MacroCharts() {
                       return (
                         <div key={meta.code} className="space-y-1">
                           <div className="flex justify-between text-xs">
-                            <span className="font-medium text-zinc-200">{toGeorgianCountry(meta.code, meta.nameKa)}</span>
+                            <span className="font-medium text-zinc-200">
+                              {toGeorgianCountry(meta.code, meta.nameKa)}
+                            </span>
                             <span
                               className={`font-mono font-bold ${
                                 val === undefined
@@ -1081,158 +1131,20 @@ export default function MacroCharts() {
             </div>
           </div>
 
-          {/* Compact Collapsible Country Filter Popover */}
-          <div ref={dropdownRef} className="relative mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0B0F17]/90 px-4 py-2.5">
-            <SelectedRail
-  selectedCodes={crashlabFilter.selectedCodes}
-  colorByCode={crashlabFilter.colorByCode}
-  onRemoveCountry={crashlabFilter.removeCountry}
-  onHoverCountry={crashlabFilter.setHoveredCode}
-  onOpenFilter={() => setExternalFilterOpen(true)}
-/>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setCountryDropdownOpen((prev: boolean) => !prev)}
-                className="inline-flex items-center gap-2 rounded-lg border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/20 transition cursor-pointer"
-              >
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                </svg>
-                <span>ქვეყნების ფილტრი ({selectedCodes.length})</span>
-                <svg
-                  className={`h-3.5 w-3.5 transition-transform ${countryDropdownOpen ? "rotate-180" : ""}`}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </button>
-
-              {countryDropdownOpen && (
-                <div className="absolute right-0 bottom-full mb-2 z-50 w-80 sm:w-96 rounded-xl border border-white/15 bg-[#0A0E17] p-3.5 shadow-2xl shadow-black/80">
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-xs font-semibold text-white">აირჩიეთ ქვეყნები შესადარებლად</span>
-                    {selectedCodes.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCodes(["GEO"])}
-                        className="text-[11px] text-amber-400 hover:underline"
-                      >
-                        გასუფთავება
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="relative mb-2">
-                    <select
-                      value={regionFilter}
-                      onChange={(e) => setRegionFilter(e.target.value as RegionKey)}
-                      className="w-full appearance-none rounded-lg border border-white/10 bg-[#060910] px-3 py-1.5 pr-8 text-xs text-zinc-200 focus:border-sky-400 focus:outline-none cursor-pointer"
-                    >
-                      {(Object.keys(REGION_LABELS) as RegionKey[]).map((key) => (
-                        <option key={key} value={key}>
-                          {REGION_LABELS[key]}
-                        </option>
-                      ))}
-                    </select>
-                    <svg
-                      className="pointer-events-none absolute right-2.5 top-2 h-3.5 w-3.5 text-zinc-400"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 mb-2.5">
-                    <button
-                      type="button"
-                      onClick={() => applyGroupPreset(["GEO", "ARM", "AZE", "TUR"])}
-                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-amber-400/50 hover:text-amber-300 transition"
-                    >
-                      + კავკასია და რეგიონი
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => applyGroupPreset(["GEO", "USA", "DEU", "GBR", "JPN"])}
-                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-sky-400/50 hover:text-sky-300 transition"
-                    >
-                      + G7 ლიდერები
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => applyGroupPreset(["GEO", "EST", "LTU", "LVA", "POL"])}
-                      className="rounded-md border border-white/10 bg-[#060910] px-2 py-1 text-[10px] text-zinc-300 hover:border-emerald-400/50 hover:text-emerald-300 transition"
-                    >
-                      + აღმ. ევროპა
-                    </button>
-                  </div>
-
-                  <div className="relative mb-2">
-                    <svg
-                      className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-zinc-500"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <circle cx="11" cy="11" r="8" />
-                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    </svg>
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="ძებნა ქართულად (მაგ. საქართველო)..."
-                      className="w-full rounded-lg border border-white/10 bg-[#060910] pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-sky-400 focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="max-h-56 overflow-y-auto space-y-1 pr-1">
-                    {filteredCountries.map((c) => {
-                      const active = selectedCodes.includes(c.code);
-                      const currentVal = dataCache[indicator]?.[c.code]?.[activeYear];
-                      const labelKa = toGeorgianCountry(c.code, c.nameKa);
-                      return (
-                        <label
-                          key={c.code}
-                          onClick={() => toggleCountry(c.code)}
-                          className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs cursor-pointer transition ${
-                            active
-                              ? "bg-white/10 text-white font-medium"
-                              : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2 truncate pr-2">
-                            <span
-                              className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[9px] ${
-                                active
-                                  ? "border-transparent text-zinc-950 font-bold"
-                                  : "border-white/25 bg-transparent"
-                              }`}
-                              style={{ backgroundColor: active ? c.color : "transparent" }}
-                            >
-                              {active ? "✓" : ""}
-                            </span>
-                            <span className="truncate">{labelKa}</span>
-                          </div>
-                          <span className="font-mono text-[10px] text-zinc-400 shrink-0">
-                            {currentVal !== undefined ? `${currentVal}%` : ""}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          {showDrawer && (
+            <aside className="lg:col-span-4 rounded-2xl border border-white/10 bg-[#0B0F17]/90 p-4 flex flex-col justify-between">
+              <SelectedRail
+                selectedCodes={crashlabFilter.selectedCodes}
+                colorByCode={crashlabFilter.colorByCode}
+                onRemoveCountry={crashlabFilter.removeCountry}
+                onHoverCountry={crashlabFilter.setHoveredCode}
+                onOpenFilter={() => setExternalFilterOpen(true)}
+              />
+              <p className="mt-4 text-[11px] text-zinc-500">
+                შეადარეთ მაქსიმუმ {crashlabFilter.maxSelected} ქვეყანა
+              </p>
+            </aside>
+          )}
         </div>
 
         {/* Source Footer */}
