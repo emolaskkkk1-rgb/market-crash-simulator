@@ -459,7 +459,7 @@ export default function MacroCharts() {
     return () => {
       cancelled = true;
     };
-  }, [indicator, wbCode, countryDirectory, dataCache]);
+  }, [indicator, wbCode]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -524,7 +524,9 @@ export default function MacroCharts() {
   const activeSelectionCodes =
     crashlabFilter.selectedCodes?.length ? crashlabFilter.selectedCodes : selectedCodes;
 
-  const currentSeries = activeSelectionCodes.map((code) => {
+  const activeSelectionIso3 = useMemo(() => { const map: Record<string, string> = {}; for (const [iso3, info] of Object.entries(COUNTRY_INFO)) { if (info.iso2) map[info.iso2] = iso3; } const raw = crashlabFilter.selectedCodes?.length ? crashlabFilter.selectedCodes : selectedCodes; return raw.map((code) => (code.length === 2 ? map[code] || code : code)); }, [crashlabFilter.selectedCodes, selectedCodes]);
+
+  const currentSeries = activeSelectionIso3.map((code) => {
     const meta = countryDirectory[code] || {
       code,
       iso2: COUNTRY_INFO[code]?.iso2 || '',
@@ -568,7 +570,7 @@ export default function MacroCharts() {
   const getCountryFill = (iso3?: string) => {
     if (!iso3) return '#151B28';
     const val = dataCache[indicator]?.[iso3]?.[activeYear];
-    const isSelected = activeSelectionCodes.includes(iso3);
+    const isSelected = activeSelectionIso3.includes(iso3);
     if (val === undefined) return isSelected ? '#334155' : '#182030';
     if (indicator === 'gdp') {
       if (val < -2) return isSelected ? '#F43F5E' : '#BE123C';
@@ -781,7 +783,7 @@ export default function MacroCharts() {
                       <g>
                         {mapFeatures.map((feat: any) => {
                           const iso3 = feat.iso3 as string | undefined;
-                          const isSelected = iso3 ? activeSelectionCodes.includes(iso3) : false;
+                          const isSelected = iso3 ? activeSelectionIso3.includes(iso3) : false;
                           const yearly = iso3 ? dataCache[indicator]?.[iso3] : undefined;
                           const val = yearly?.[activeYear];
                           const meta = iso3 ? countryDirectory[iso3] : undefined;
